@@ -2,1455 +2,919 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>P.Y.M. — Personal Yield Matrix</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-dark: #030704;
-      --panel-bg: rgba(7, 18, 10, 0.82);
-      --border-glow: rgba(132, 255, 20, 0.35);
-      --neon-lime: #a3ff12;
-      --neon-emerald: #22c55e;
-      --neon-bright: #d9ff00;
-      --text-main: #e8ffe8;
-      --text-muted: #8fb892;
+      --bg: #040905;
+      --surface: rgba(10, 22, 13, 0.88);
+      --border: rgba(163, 255, 18, 0.25);
+      --lime: #a3ff12;
+      --bright: #d9ff00;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --text: #ecffec;
+      --muted: #8cb390;
       --danger: #ff4d4d;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: 'Rajdhani', sans-serif;
-      background-color: var(--bg-dark);
-      background-image:
-        radial-gradient(circle at 50% 42%, rgba(45, 130, 30, 0.16), transparent 60%),
-        linear-gradient(rgba(163, 255, 18, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(163, 255, 18, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 38px 38px, 38px 38px;
-      color: var(--text-main);
+      font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(circle at 50% 28%, rgba(45, 130, 30, 0.14), transparent 58%);
+      color: var(--text);
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
-      padding: 12px 16px 24px;
+      padding: 12px 14px 86px;
     }
 
-    /* TOP BAR */
-    .hud-header {
+    /* HEADER MINIMALISTA */
+    .topbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 18px;
-      box-shadow: 0 0 22px rgba(132, 255, 20, 0.12);
-      margin-bottom: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
     }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+    .brand-title { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; letter-spacing: 1.8px; color: var(--lime); }
+    .clock { font-family: 'Orbitron', sans-serif; font-size: 0.95rem; color: var(--bright); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .status-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--neon-lime);
-      box-shadow: 0 0 12px var(--neon-lime);
-      animation: pulse 1.8s infinite;
-    }
-
-    .brand-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
-      color: var(--neon-lime);
-      text-shadow: 0 0 10px rgba(163, 255, 18, 0.5);
-    }
-
-    .brand-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      letter-spacing: 1px;
-    }
-
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn {
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: rgba(18, 42, 22, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
       font-family: 'Rajdhani', sans-serif;
       font-weight: 700;
       font-size: 0.85rem;
-      letter-spacing: 0.8px;
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-glow);
-      background: rgba(18, 42, 22, 0.85);
-      color: var(--text-main);
       cursor: pointer;
-      transition: all 0.2s ease;
-      display: inline-flex;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.active { border-color: var(--lime); color: var(--lime); }
+
+    /* VIEWS */
+    .view { display: none; flex: 1; max-width: 780px; width: 100%; margin: 0 auto; }
+    .view.active { display: block; }
+
+    /* VIEW 1: HOY (GUÍA PRINCIPAL) */
+    .focus-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .phase-pill {
+      display: inline-block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 1.2px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--lime);
+      color: var(--lime);
+      background: rgba(163, 255, 18, 0.12);
+      margin-bottom: 10px;
+    }
+    .phase-pill.short { border-color: var(--cyan); color: var(--cyan); background: rgba(34, 211, 238, 0.12); }
+    .phase-pill.long { border-color: var(--amber); color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+
+    .pear-btn {
+      width: 150px;
+      margin: 0 auto 6px;
+      cursor: pointer;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .pear-btn:active { transform: scale(0.95); }
+    .pear-svg { width: 100%; height: auto; filter: drop-shadow(0 0 14px rgba(163, 255, 18, 0.35)); }
+    .spin { transform-origin: 150px 195px; animation: spin 16s linear infinite; }
+    .pear-active .spin { animation-duration: 3s; }
+
+    .console-line {
+      font-size: 0.96rem;
+      color: var(--text);
+      background: rgba(3, 10, 5, 0.75);
+      border: 1px solid rgba(163, 255, 18, 0.18);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin: 8px auto 14px;
+      max-width: 520px;
+      line-height: 1.35;
+    }
+
+    .timer-big {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.1rem;
+      color: var(--bright);
+      letter-spacing: 3px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .cycles-row {
+      display: flex;
+      justify-content: center;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 14px;
     }
-
-    .btn:hover {
-      border-color: var(--neon-lime);
-      box-shadow: 0 0 12px rgba(163, 255, 18, 0.35);
-      transform: translateY(-1px);
+    .c-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      border: 1.5px solid var(--lime); background: transparent;
     }
+    .c-dot.done { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
 
-    .btn-cta {
+    .primary-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-primary {
       background: linear-gradient(135deg, #52b800, #a3ff12);
       color: #051105;
       border: none;
-      box-shadow: 0 0 16px rgba(163, 255, 18, 0.45);
-      animation: glowPulse 2.4s infinite;
-    }
-
-    .btn-cta:hover {
-      color: #020802;
-      box-shadow: 0 0 22px rgba(163, 255, 18, 0.75);
-    }
-
-    .lang-select {
-      background: rgba(18, 42, 22, 0.9);
-      color: var(--neon-lime);
-      border: 1px solid var(--border-glow);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-
-    .clock-box {
-      text-align: right;
-      min-width: 118px;
-    }
-
-    .clock-time {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.15rem;
-      color: var(--neon-bright);
-    }
-
-    .clock-date {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    /* MAIN GRID */
-    .hud-grid {
-      display: grid;
-      grid-template-columns: 310px minmax(360px, 1fr) 310px;
-      gap: 16px;
-      align-items: start;
-    }
-
-    .panel {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 0 20px rgba(34, 197, 94, 0.08);
-    }
-
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(163, 255, 18, 0.2);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-
-    .panel-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.88rem;
-      letter-spacing: 1.4px;
-      color: var(--neon-lime);
-    }
-
-    /* PROGRESS */
-    .progress-wrap {
-      margin-bottom: 12px;
-    }
-
-    .progress-info {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--neon-emerald), var(--neon-lime));
-      box-shadow: 0 0 10px var(--neon-lime);
-      transition: width 0.3s ease;
-    }
-
-    /* LISTS */
-    .item-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 290px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(16, 36, 20, 0.72);
-      border: 1px solid rgba(132, 255, 20, 0.16);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-left input[type="checkbox"] {
-      accent-color: var(--neon-lime);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-
-    .item-text {
-      font-size: 0.92rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-text.done {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-
-    .del-btn:hover {
-      color: var(--danger);
-    }
-
-    .add-form {
-      display: flex;
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .hud-input {
-      flex: 1;
-      min-width: 0;
-      background: rgba(4, 12, 6, 0.9);
-      border: 1px solid rgba(132, 255, 20, 0.28);
-      border-radius: 8px;
-      padding: 7px 10px;
-      color: var(--text-main);
       font-family: 'Rajdhani', sans-serif;
-      font-size: 0.9rem;
-    }
-
-    .hud-input:focus {
-      outline: none;
-      border-color: var(--neon-lime);
-      box-shadow: 0 0 8px rgba(163, 255, 18, 0.3);
-    }
-
-    /* NEXT EVENT CARD */
-    .next-card {
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(163, 255, 18, 0.08));
-      border: 1px solid var(--neon-lime);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-
-    .next-label {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.7rem;
-      color: var(--neon-bright);
-      letter-spacing: 1px;
-    }
-
-    .next-title {
-      font-size: 1.05rem;
       font-weight: 700;
-      margin-top: 2px;
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+      padding: 10px 24px;
+      border-radius: 12px;
+      cursor: pointer;
     }
+    .btn-primary:active { transform: scale(0.97); }
 
-    .badge-time {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
-      background: rgba(163, 255, 18, 0.16);
-      color: var(--neon-lime);
-      border: 1px solid rgba(163, 255, 18, 0.35);
-      padding: 2px 6px;
-      border-radius: 6px;
-      white-space: nowrap;
+    .phase-switch {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
     }
+    .chip {
+      background: rgba(16, 36, 20, 0.85);
+      border: 1px solid rgba(163, 255, 18, 0.22);
+      color: var(--muted);
+      border-radius: 99px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.selected { border-color: var(--lime); color: var(--lime); }
 
-    /* CENTER PEAR CORE + NODES */
-    .center-stage {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
+    /* MICRO-TAREAS (DEBAJO EN HOY) */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 18px 14px 16px;
-      position: relative;
-      overflow: hidden;
+      padding: 16px;
+      margin-top: 14px;
     }
-
-    .stage-top {
+    .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
       gap: 8px;
-      flex-wrap: wrap;
     }
+    .section-title { font-family: 'Orbitron', sans-serif; font-size: 0.84rem; color: var(--lime); letter-spacing: 1px; }
 
-    .core-network {
-      position: relative;
-      display: grid;
-      grid-template-columns: 112px 1fr 112px;
-      align-items: center;
-      gap: 10px;
-      min-height: 310px;
-      padding: 10px 0;
+    .list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(16, 36, 20, 0.72); border: 1px solid rgba(163, 255, 18, 0.14);
+      border-radius: 12px; padding: 10px 12px;
     }
+    .row-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .row-left input[type="checkbox"] { accent-color: var(--lime); width: 18px; height: 18px; cursor: pointer; }
+    .row-text { font-size: 0.98rem; font-weight: 600; }
+    .row-text.done { text-decoration: line-through; color: var(--muted); }
+    .time-tag { font-family: 'Orbitron', sans-serif; font-size: 0.74rem; color: var(--lime); background: rgba(163, 255, 18, 0.12); padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
 
-    #circuit-lines {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .nodes-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      z-index: 3;
-      align-items: center;
-    }
-
-    .coach-node {
-      width: 96px;
-      min-height: 82px;
-      border-radius: 18px;
-      background: rgba(8, 26, 13, 0.9);
-      border: 1.5px solid var(--neon-lime);
-      box-shadow: 0 0 14px rgba(163, 255, 18, 0.22), inset 0 0 12px rgba(34, 197, 94, 0.14);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 8px 6px;
-      cursor: pointer;
-      transition: all 0.22s ease;
-      position: relative;
-    }
-
-    .coach-node:hover {
-      transform: scale(1.06);
-      box-shadow: 0 0 24px rgba(163, 255, 18, 0.55);
-      background: rgba(20, 56, 26, 0.95);
-    }
-
-    .coach-node-icon {
-      font-size: 1.65rem;
-      margin-bottom: 4px;
-    }
-
-    .coach-node-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      line-height: 1.15;
-      color: var(--text-main);
-    }
-
-    .pear-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
-      cursor: pointer;
-    }
-
-    .pear-svg {
-      width: 100%;
-      max-width: 260px;
-      height: auto;
-      filter: drop-shadow(0 0 18px rgba(163, 255, 18, 0.35));
-      transition: transform 0.25s ease;
-    }
-
-    .pear-wrap:hover .pear-svg {
-      transform: scale(1.03);
-    }
-
-    .spin-slow {
-      transform-origin: 150px 195px;
-      animation: spin 16s linear infinite;
-    }
-
-    .spin-rev {
-      transform-origin: 150px 195px;
-      animation: spinRev 10s linear infinite;
-    }
-
-    .pear-active .spin-slow {
-      animation-duration: 3s;
-    }
-
-    .pear-active .spin-rev {
-      animation-duration: 2s;
-    }
-
-    .floor-ring {
-      width: 190px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(163, 255, 18, 0.45);
-      box-shadow: 0 0 22px rgba(163, 255, 18, 0.35), inset 0 0 14px rgba(34, 197, 94, 0.35);
-      margin-top: -10px;
-    }
-
-    /* CONSOLE */
-    .console-box {
-      margin-top: 10px;
-      background: rgba(3, 10, 5, 0.9);
-      border: 1px solid rgba(163, 255, 18, 0.3);
-      border-radius: 12px;
-      padding: 12px;
-      min-height: 68px;
-    }
-
-    .console-label {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.7rem;
-      color: var(--neon-lime);
-      letter-spacing: 1px;
-      margin-bottom: 4px;
-    }
-
-    .console-text {
-      font-size: 0.96rem;
-      line-height: 1.35;
-      color: var(--text-main);
-    }
-
-    /* TERMINAL BAR */
-    .terminal-bar {
-      margin-top: 16px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .quick-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .cmd-form {
-      display: flex;
-      flex: 1;
-      min-width: 240px;
-      gap: 8px;
-    }
-
-    /* TOAST */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: rgba(8, 28, 13, 0.96);
-      border: 1px solid var(--neon-lime);
-      box-shadow: 0 0 24px rgba(163, 255, 18, 0.45);
-      color: var(--text-main);
-      padding: 12px 16px;
-      border-radius: 12px;
-      z-index: 200;
-      max-width: 320px;
-      display: none;
-    }
-
-    /* MODALS */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 480px;
-      background: #061209;
-      border: 1px solid var(--neon-lime);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 0 32px rgba(163, 255, 18, 0.25);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      border-bottom: 1px solid rgba(163, 255, 18, 0.2);
-      padding-bottom: 8px;
-    }
-
-    .modal-title {
-      font-family: 'Orbitron', sans-serif;
-      color: var(--neon-lime);
-      font-size: 1rem;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .field input,
-    .field select,
-    .field textarea {
-      width: 100%;
+    .form-inline { display: flex; gap: 8px; margin-top: 12px; }
+    .input {
+      flex: 1; min-width: 0;
       background: rgba(3, 10, 5, 0.95);
-      border: 1px solid rgba(132, 255, 20, 0.3);
-      border-radius: 8px;
-      padding: 8px 10px;
-      color: var(--text-main);
+      border: 1px solid rgba(163, 255, 18, 0.25);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
       font-family: 'Rajdhani', sans-serif;
       font-size: 0.95rem;
     }
+    .input:focus { outline: none; border-color: var(--lime); }
 
-    .timer-display {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 2rem;
-      color: var(--neon-bright);
+    /* VIEW 3: COACHES */
+    .coach-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .coach-card {
+      background: rgba(12, 30, 17, 0.92);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
       text-align: center;
-      margin: 12px 0;
+      cursor: pointer;
+    }
+    .coach-card:active { transform: scale(0.97); }
+    .coach-emoji { font-size: 2rem; margin-bottom: 6px; }
+    .coach-name { font-weight: 700; font-size: 1rem; color: var(--text); }
+    .coach-goal { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+    /* BOTTOM NAV BAR */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(5, 13, 7, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 1.25rem; }
+    .nav-btn.active { color: var(--lime); background: rgba(163, 255, 18, 0.1); }
+
+    /* MODALS */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
+      background: #07130a; border: 1px solid var(--lime);
+      border-radius: 18px; padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .modal-title { font-family: 'Orbitron', sans-serif; color: var(--lime); font-size: 0.95rem; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; background: rgba(3, 10, 5, 0.95); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text); font-family: 'Rajdhani', sans-serif; font-size: 0.95rem; }
+
+    .chat-box {
+      background: rgba(2, 9, 4, 0.9); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; height: 190px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 8px; margin: 10px 0;
+    }
+    .msg { padding: 8px 11px; border-radius: 10px; font-size: 0.92rem; line-height: 1.3; max-width: 90%; }
+    .msg.user { align-self: flex-end; background: rgba(163, 255, 18, 0.18); border: 1px solid rgba(163, 255, 18, 0.4); }
+    .msg.ai { align-self: flex-start; background: rgba(20, 50, 26, 0.9); border: 1px solid rgba(34, 197, 94, 0.35); }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #0a2412; border: 1px solid var(--lime); color: var(--text);
+      padding: 10px 16px; border-radius: 12px; z-index: 200;
+      display: none; font-weight: 700; box-shadow: 0 6px 24px rgba(0,0,0,0.5);
     }
 
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.7; }
-    }
-
-    @keyframes glowPulse {
-      0%, 100% { box-shadow: 0 0 12px rgba(163, 255, 18, 0.4); }
-      50% { box-shadow: 0 0 24px rgba(163, 255, 18, 0.8); }
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes spinRev {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
-    }
-
-    @media (max-width: 1024px) {
-      .hud-grid {
-        grid-template-columns: 1fr;
-      }
-      .core-network {
-        grid-template-columns: 96px 1fr 96px;
-      }
-      .coach-node {
-        width: 84px;
-        min-height: 74px;
-      }
-    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="hud-header">
+  <!-- BARRA SUPERIOR SIMPLE -->
+  <header class="topbar">
     <div class="brand">
-      <div class="status-dot"></div>
+      <div class="dot"></div>
       <div>
-        <div class="brand-title">P.Y.M. PERSONAL YIELD MATRIX</div>
-        <div class="brand-sub" id="ui-subtitle">Matriz de Rendimiento Personal</div>
+        <div class="brand-title">P.Y.M.</div>
       </div>
     </div>
-
-    <div class="header-controls">
-      <select id="lang-select" class="lang-select" title="Idioma">
-        <option value="es">ES</option>
-        <option value="en">EN</option>
-        <option value="pt">PT</option>
-        <option value="fr">FR</option>
-      </select>
-      <button class="btn" id="btn-voice-toggle">🔊 <span id="voice-label">VOZ ON</span></button>
-      <button class="btn" id="btn-alerts">🔔 ALERTAS</button>
-      <button class="btn" id="btn-settings">⚙️ AJUSTES</button>
-      <button class="btn btn-cta" id="btn-cta">🚀 Solicitar mi P.Y.M.</button>
-      <div class="clock-box">
-        <div class="clock-time" id="clock-time">00:00:00</div>
-        <div class="clock-date" id="clock-date">--/--/----</div>
-      </div>
+    <div class="clock" id="clock">--:--</div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn active" id="btn-voice">🔊 Voz ON</button>
+      <button type="button" class="icon-btn" id="btn-open-guide">🍅</button>
+      <button type="button" class="icon-btn" id="btn-open-settings">⚙️</button>
     </div>
   </header>
 
-  <!-- MAIN HUD GRID -->
-  <main class="hud-grid">
-    <!-- LEFT: RUTINA DIARIA -->
-    <section class="panel">
-      <div class="panel-header">
-        <span class="panel-title" id="ui-routine-title">RUTINA DIARIA</span>
-        <span class="badge-time" id="routine-pct">0%</span>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-info">
-          <span id="ui-progress-label">Progreso del día</span>
-          <span id="routine-count">0/0</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="routine-fill"></div>
-        </div>
-      </div>
-      <ul class="item-list" id="routine-list"></ul>
-      <form class="add-form" id="routine-form">
-        <input type="text" id="routine-input" class="hud-input" placeholder="Nueva actividad de rutina..." required />
-        <button type="submit" class="btn">+</button>
-      </form>
-    </section>
+  <!-- VISTA 1: HOY (NÚCLEO + POMODORO 15/3 + TAREAS) -->
+  <section class="view active" id="view-hoy">
+    <div class="focus-card">
+      <div class="phase-pill" id="phase-pill">ENFOQUE · 15 MIN</div>
 
-    <!-- CENTER: BIO-CYBERNETIC PEAR & CONNECTED COACH NODES -->
-    <section class="center-stage">
-      <div class="stage-top">
-        <span class="panel-title" id="ui-network-title">RED NEURONAL DE COACHES</span>
-        <button class="btn" id="btn-new-coach">+ NUEVO COACH</button>
-      </div>
-
-      <div class="core-network" id="core-network">
-        <svg id="circuit-lines"></svg>
-        <div class="nodes-col" id="nodes-left"></div>
-
-        <div class="pear-wrap" id="pear-core" title="Haz clic para hablar con Pim">
-          <svg class="pear-svg" viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#d9ff00" stop-opacity="0.95"/>
-                <stop offset="45%" stop-color="#a3ff12" stop-opacity="0.45"/>
-                <stop offset="100%" stop-color="#052e16" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="pearGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#a3ff12" stop-opacity="0.75"/>
-                <stop offset="50%" stop-color="#14532d" stop-opacity="0.28"/>
-                <stop offset="100%" stop-color="#84cc16" stop-opacity="0.65"/>
-              </linearGradient>
-              <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#d9ff00"/>
-                <stop offset="100%" stop-color="#15803d"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Neural sphere dots background -->
-            <circle cx="150" cy="170" r="108" fill="none" stroke="rgba(163,255,18,0.18)" stroke-dasharray="2 7" stroke-width="2"/>
-            <circle cx="150" cy="170" r="92" fill="none" stroke="rgba(34,197,94,0.2)" stroke-dasharray="1 6" stroke-width="1.5"/>
-
-            <!-- Stem & Leaf -->
-            <path d="M148 72 C146 46, 134 32, 120 26" stroke="#a3ff12" stroke-width="6" stroke-linecap="round" fill="none"/>
-            <path d="M150 56 C172 18, 214 14, 232 22 C214 58, 178 66, 150 56 Z" fill="url(#leafGrad)" opacity="0.95"/>
-            <path d="M150 56 C178 44, 200 34, 224 24" stroke="#ecfccb" stroke-width="1.5" fill="none" opacity="0.7"/>
-
-            <!-- Pear silhouette -->
-            <path d="M150 70
-                     C116 70, 102 108, 94 144
-                     C82 192, 62 214, 70 258
-                     C78 296, 114 310, 150 310
-                     C186 310, 222 296, 230 258
-                     C238 214, 218 192, 206 144
-                     C198 108, 184 70, 150 70 Z"
-                  fill="url(#pearGlass)" stroke="#a3ff12" stroke-width="3"/>
-
-            <!-- Inner circuit traces -->
-            <g stroke="#a3ff12" stroke-width="1.4" opacity="0.55" fill="none">
-              <path d="M150 86 V142"/>
-              <path d="M124 126 H176"/>
-              <path d="M110 210 H92 V244 H116"/>
-              <path d="M190 210 H208 V244 H184"/>
-              <rect x="136" y="102" width="28" height="22" rx="4" fill="rgba(163,255,18,0.18)"/>
-              <circle cx="150" cy="113" r="4" fill="#d9ff00"/>
-              <rect x="138" y="256" width="24" height="24" rx="4" fill="rgba(34,197,94,0.28)"/>
-            </g>
-
-            <!-- Core Glow -->
-            <circle cx="150" cy="195" r="56" fill="url(#coreGlow)"/>
-
-            <!-- Rotating Gyroscopic Rings -->
-            <g class="spin-slow">
-              <circle cx="150" cy="195" r="46" fill="none" stroke="#a3ff12" stroke-width="2" stroke-dasharray="14 8 4 8"/>
-              <circle cx="150" cy="195" r="38" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="6 6"/>
-            </g>
-            <g class="spin-rev">
-              <circle cx="150" cy="195" r="28" fill="none" stroke="#d9ff00" stroke-width="2.2" stroke-dasharray="10 6"/>
-              <circle cx="150" cy="195" r="18" fill="rgba(163,255,18,0.25)" stroke="#a3ff12" stroke-width="1.5"/>
-            </g>
-
-            <!-- Center pupil -->
-            <circle cx="150" cy="195" r="7" fill="#d9ff00"/>
-          </svg>
-          <div class="floor-ring"></div>
-        </div>
-
-        <div class="nodes-col" id="nodes-right"></div>
+      <div class="pear-btn" id="pear-core" title="Toca para hablar con Pim">
+        <svg class="pear-svg" viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="cg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#d9ff00" stop-opacity="0.9"/>
+              <stop offset="55%" stop-color="#a3ff12" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#052e16" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a3ff12" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#14532d" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+          <path d="M148 72 C146 46, 134 32, 120 26" stroke="#a3ff12" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M150 56 C172 18, 214 14, 232 22 C214 58, 178 66, 150 56 Z" fill="#a3ff12" opacity="0.9"/>
+          <path d="M150 70 C116 70, 102 108, 94 144 C82 192, 62 214, 70 258 C78 296, 114 310, 150 310 C186 310, 222 296, 230 258 C238 214, 218 192, 206 144 C198 108, 184 70, 150 70 Z"
+                fill="url(#pg)" stroke="#a3ff12" stroke-width="3"/>
+          <circle cx="150" cy="195" r="52" fill="url(#cg)"/>
+          <g class="spin">
+            <circle cx="150" cy="195" r="40" fill="none" stroke="#a3ff12" stroke-width="2" stroke-dasharray="14 8"/>
+          </g>
+          <circle cx="150" cy="195" r="14" fill="rgba(217,255,0,0.35)" stroke="#d9ff00" stroke-width="2"/>
+        </svg>
       </div>
 
-      <div class="console-box">
-        <div class="console-label">P.Y.M. // CONSOLA ACTIVA</div>
-        <div class="console-text" id="console-output">Bienvenido a bordo a P.Y.M. Soy su asistente de rendimiento personal.</div>
-      </div>
-    </section>
+      <div class="console-line" id="console-text">Bienvenido a bordo a P.Y.M. ¿En qué nos enfocamos ahora?</div>
 
-    <!-- RIGHT: AGENDA TÁCTICA -->
-    <section class="panel">
-      <div class="panel-header">
-        <span class="panel-title" id="ui-agenda-title">AGENDA TÁCTICA</span>
-        <span class="badge-time" id="agenda-count">0</span>
+      <div class="timer-big" id="pomo-timer">15:00</div>
+      <div class="cycles-row">
+        <span>Ronda:</span>
+        <span class="c-dot" id="d1"></span>
+        <span class="c-dot" id="d2"></span>
+        <span class="c-dot" id="d3"></span>
+        <span class="c-dot" id="d4"></span>
+        <span id="cycle-lbl">(0/4)</span>
       </div>
-      <div class="next-card">
-        <div class="next-label" id="ui-next-label">PRÓXIMO BLOQUE</div>
-        <div class="next-title" id="next-event-title">Sin eventos programados</div>
-        <div style="font-size:0.82rem; color:var(--neon-lime);" id="next-event-time">--:--</div>
-      </div>
-      <ul class="item-list" id="agenda-list"></ul>
-      <form class="add-form" id="agenda-form">
-        <input type="time" id="agenda-time" class="hud-input" style="max-width:96px;" required />
-        <input type="text" id="agenda-input" class="hud-input" placeholder="Sesión o evento..." required />
-        <button type="submit" class="btn">+</button>
-      </form>
-    </section>
-  </main>
 
-  <!-- BOTTOM TERMINAL -->
-  <footer class="terminal-bar">
-    <div class="quick-actions">
-      <button class="btn" id="btn-summary">📊 Resumen del día</button>
-      <button class="btn" id="btn-focus">🎯 Modo Focus</button>
-      <button class="btn" id="btn-diag">🧠 Diagnóstico</button>
+      <div class="primary-actions">
+        <button type="button" class="btn-primary" id="btn-pomo-toggle">▶ Iniciar</button>
+        <button type="button" class="icon-btn" id="btn-pomo-reset">↺ Reiniciar</button>
+        <button type="button" class="icon-btn" id="btn-mic">🎤 Hablar</button>
+      </div>
+
+      <div class="phase-switch">
+        <button type="button" class="chip" id="ch-prep">1. Preparar (5m)</button>
+        <button type="button" class="chip selected" id="ch-focus">2. Enfoque (15m)</button>
+        <button type="button" class="chip" id="ch-short">Pausa (3m)</button>
+        <button type="button" class="chip" id="ch-long">3. Descanso (15m)</button>
+      </div>
     </div>
-    <form class="cmd-form" id="cmd-form">
-      <button type="button" class="btn" id="btn-mic" title="Hablar con Pim">🎤</button>
-      <input type="text" id="cmd-input" class="hud-input" placeholder="Escribe o dicta un comando para P.Y.M..." />
-      <button type="submit" class="btn">ENVIAR</button>
-    </form>
-  </footer>
 
-  <!-- TOAST NOTIFICATION -->
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">MIS MICRO-TAREAS (15 MIN)</span>
+        <span class="time-tag" id="task-stats">0/0</span>
+      </div>
+      <div style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;" id="active-task-lbl">
+        Toca 🎯 en una tarea para iniciar tu bloque de 15 min.
+      </div>
+      <ul class="list" id="task-list"></ul>
+      <form class="form-inline" id="task-form">
+        <input type="text" id="task-input" class="input" placeholder="Nueva micro-tarea de 15 min..." required />
+        <button type="submit" class="icon-btn active">+</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VISTA 2: AGENDA -->
+  <section class="view" id="view-agenda">
+    <div class="section-card" style="margin-top:0;">
+      <div class="section-head">
+        <span class="section-title">AGENDA DE HOY</span>
+        <span class="time-tag" id="agenda-count">0</span>
+      </div>
+      <ul class="list" id="agenda-list"></ul>
+      <form class="form-inline" id="agenda-form">
+        <input type="time" id="agenda-time" class="input" style="max-width:110px;" required />
+        <input type="text" id="agenda-input" class="input" placeholder="Bloque o actividad..." required />
+        <button type="submit" class="icon-btn active">+</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VISTA 3: COACHES -->
+  <section class="view" id="view-coaches">
+    <div class="section-card" style="margin-top:0;">
+      <div class="section-head">
+        <span class="section-title">MIS COACHES</span>
+        <button type="button" class="icon-btn active" id="btn-open-new-coach">+ Nuevo</button>
+      </div>
+      <div class="coach-grid" id="coach-grid"></div>
+    </div>
+  </section>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="hoy">
+      <span class="ico">🎯</span><span>Hoy</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="agenda">
+      <span class="ico">📅</span><span>Agenda</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="coaches">
+      <span class="ico">🧠</span><span>Coaches</span>
+    </button>
+  </nav>
+
   <div class="toast" id="toast"></div>
 
-  <!-- MODAL: COACH VIEW -->
-  <div class="modal-backdrop" id="modal-coach">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title" id="coach-modal-title">Coach</span>
-        <button class="btn" onclick="closeModal('modal-coach')">✕</button>
+  <!-- MODAL: GUÍA 15/3 -->
+  <div class="modal-bg" id="modal-guide">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">🍅 Método 15/3 (Pomodoro)</span>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-guide')">✕</button>
       </div>
-      <div id="coach-modal-goal" style="color:var(--neon-lime); font-weight:700; margin-bottom:8px;"></div>
-      <div id="coach-modal-plan" style="line-height:1.45; margin-bottom:14px;"></div>
-      <div class="timer-display" id="coach-timer">25:00</div>
-      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px;">
-        <button class="btn" id="btn-timer-start">▶ Iniciar</button>
-        <button class="btn" id="btn-timer-reset">↺ Reiniciar</button>
-        <button class="btn" id="btn-coach-speak">🔊 Escuchar guía</button>
-      </div>
-      <button class="btn" id="btn-coach-delete" style="border-color:var(--danger); color:var(--danger); width:100%; justify-content:center;">🗑 Eliminar este Coach</button>
+      <p style="margin-bottom:10px; line-height:1.4;"><b>1. Prepara tu jornada (5 min):</b> Elige tus 2 o 3 prioridades y divide las tareas grandes en micro-tareas de 15 minutos.</p>
+      <p style="margin-bottom:10px; line-height:1.4;"><b>2. Ejecuta el ciclo 15/3:</b> Enfócate 15 min sin distracciones. Cuando suene la alarma, detente 3 min, estírate y toma agua (sin redes ni correos).</p>
+      <p style="line-height:1.4;"><b>3. Descanso largo:</b> Cada 4 ciclos completados, toma una pausa de 15 a 20 minutos para desconectar por completo.</p>
     </div>
   </div>
 
-  <!-- MODAL: NEW COACH -->
-  <div class="modal-backdrop" id="modal-new-coach">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">Nuevo Coach / Protocolo</span>
-        <button class="btn" onclick="closeModal('modal-new-coach')">✕</button>
+  <!-- MODAL: COACH CHAT -->
+  <div class="modal-bg" id="modal-coach">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title" id="mc-title">Coach</span>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-coach')">✕</button>
+      </div>
+      <div style="font-size:0.86rem; color:var(--lime); margin-bottom:4px;" id="mc-goal"></div>
+      <div class="chat-box" id="mc-chat"></div>
+      <form class="form-inline" id="mc-form" style="margin-top:0; margin-bottom:12px;">
+        <input type="text" id="mc-input" class="input" placeholder="Escribe a tu coach..." required />
+        <button type="submit" class="icon-btn active">Enviar</button>
+      </form>
+      <button type="button" class="icon-btn" id="btn-del-coach" style="width:100%; border-color:var(--danger); color:var(--danger);">🗑 Eliminar Coach</button>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO COACH -->
+  <div class="modal-bg" id="modal-new-coach">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">Nuevo Coach</span>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-new-coach')">✕</button>
       </div>
       <form id="new-coach-form">
-        <div class="field">
-          <label>Nombre del Coach</label>
-          <input type="text" id="nc-name" placeholder="Ej: Profesor de Inglés" required />
-        </div>
-        <div class="field">
-          <label>Ícono (emoji)</label>
-          <input type="text" id="nc-icon" value="🧠" maxlength="4" required />
-        </div>
-        <div class="field">
-          <label>Objetivo principal</label>
-          <input type="text" id="nc-goal" placeholder="Ej: Fluidez en conversación 15 min/día" required />
-        </div>
-        <div class="field">
-          <label>Método o guía de sesión</label>
-          <textarea id="nc-plan" rows="3" placeholder="Ej: Practicar 5 frases nuevas, repetir en voz alta y grabar resumen."></textarea>
-        </div>
-        <button type="submit" class="btn btn-cta" style="width:100%; justify-content:center;">Crear y conectar a la pera</button>
+        <div class="field"><label>Nombre</label><input type="text" id="nc-name" placeholder="Ej: Coach de Finanzas" required /></div>
+        <div class="field"><label>Emoji</label><input type="text" id="nc-icon" value="🧠" maxlength="4" required /></div>
+        <div class="field"><label>Objetivo</label><input type="text" id="nc-goal" placeholder="Ej: Ordenar presupuesto en 15 min" required /></div>
+        <div class="field"><label>Estilo / instrucciones</label><textarea id="nc-plan" rows="2" placeholder="Da pasos concretos y cortos."></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%;">Crear Coach</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: SETTINGS -->
-  <div class="modal-backdrop" id="modal-settings">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">⚙️ Configuración Privada (Local)</span>
-        <button class="btn" onclick="closeModal('modal-settings')">✕</button>
+  <!-- MODAL: AJUSTES -->
+  <div class="modal-bg" id="modal-settings">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">⚙️ Ajustes Privados</span>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-settings')">✕</button>
       </div>
-      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
-        Estos datos se guardan exclusivamente en la memoria de tu navegador (<code>localStorage</code>) y nunca se exponen en GitHub.
-      </p>
       <form id="settings-form">
-        <div class="field">
-          <label>Tu nombre</label>
-          <input type="text" id="set-user" placeholder="Ej: Carlos" />
+        <div class="field"><label>Tu nombre</label><input type="text" id="set-name" placeholder="Ej: Carlos" /></div>
+        <div class="field"><label>Idioma</label>
+          <select id="set-lang">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="fr">Français</option>
+          </select>
         </div>
-        <div class="field">
-          <label>Voz preferida (estilo azafata)</label>
-          <select id="set-voice"></select>
-        </div>
-        <div class="field">
-          <label>Tu WhatsApp o correo para recibir solicitudes</label>
-          <input type="text" id="set-contact" placeholder="Ej: +56912345678 o tu@correo.com" />
-        </div>
-        <div class="field">
-          <label>URL de Google Calendar (iCal / Apps Script opcional)</label>
-          <input type="text" id="set-cal" placeholder="https://..." />
-        </div>
-        <div class="field">
-          <label>API Key de Gemini (opcional, solo local)</label>
-          <input type="password" id="set-apikey" placeholder="AIza..." />
-        </div>
-        <button type="submit" class="btn btn-cta" style="width:100%; justify-content:center;">Guardar configuración</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: CTA REQUEST -->
-  <div class="modal-backdrop" id="modal-cta">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">🚀 Solicitar mi P.Y.M.</span>
-        <button class="btn" onclick="closeModal('modal-cta')">✕</button>
-      </div>
-      <form id="cta-form">
-        <div class="field">
-          <label>Tu nombre</label>
-          <input type="text" id="cta-name" required placeholder="¿Cómo te llamas?" />
-        </div>
-        <div class="field">
-          <label>Correo o WhatsApp de contacto</label>
-          <input type="text" id="cta-contact" required placeholder="correo@ejemplo.com / +56..." />
-        </div>
-        <div class="field">
-          <label>¿Qué te gustaría gestionar con P.Y.M.?</label>
-          <textarea id="cta-goal" rows="3" required placeholder="Agenda diaria, clases de inglés, entrenamiento, negocios..."></textarea>
-        </div>
-        <button type="submit" class="btn btn-cta" style="width:100%; justify-content:center;">Enviar solicitud</button>
+        <div class="field"><label>API Key de Gemini (solo en este dispositivo)</label><input type="password" id="set-key" placeholder="AIza..." /></div>
+        <button type="submit" class="btn-primary" style="width:100%;">Guardar</button>
       </form>
     </div>
   </div>
 
   <script>
-    const I18N = {
-      es: {
-        subtitle: "Matriz de Rendimiento Personal",
-        routineTitle: "RUTINA DIARIA",
-        progressLabel: "Progreso del día",
-        agendaTitle: "AGENDA TÁCTICA",
-        nextLabel: "PRÓXIMO BLOQUE",
-        networkTitle: "RED NEURONAL DE COACHES",
-        greeting: "Bienvenido a bordo a P.Y.M. Todos los sistemas de rendimiento personal están en línea.",
-        locale: "es-ES"
-      },
-      en: {
-        subtitle: "Personal Yield Matrix",
-        routineTitle: "DAILY ROUTINE",
-        progressLabel: "Daily progress",
-        agendaTitle: "TACTICAL AGENDA",
-        nextLabel: "NEXT BLOCK",
-        networkTitle: "COACH NEURAL NETWORK",
-        greeting: "Welcome aboard P.Y.M. All personal yield systems are online.",
-        locale: "en-US"
-      },
-      pt: {
-        subtitle: "Matriz de Rendimento Pessoal",
-        routineTitle: "ROTINA DIÁRIA",
-        progressLabel: "Progresso do dia",
-        agendaTitle: "AGENDA TÁTICA",
-        nextLabel: "PRÓXIMO BLOCO",
-        networkTitle: "REDE NEURAL DE COACHES",
-        greeting: "Bem-vindo a bordo do P.Y.M. Todos os sistemas estão online.",
-        locale: "pt-BR"
-      },
-      fr: {
-        subtitle: "Matrice de Rendement Personnel",
-        routineTitle: "ROUTINE QUOTIDIENNE",
-        progressLabel: "Progrès du jour",
-        agendaTitle: "AGENDA TACTIQUE",
-        nextLabel: "PROCHAIN BLOC",
-        networkTitle: "RÉSEAU DE COACHS",
-        greeting: "Bienvenue à bord de P.Y.M. Tous les systèmes sont en ligne.",
-        locale: "fr-FR"
-      }
-    };
-
-    const defaultState = {
-      lang: "es",
-      voiceOn: true,
-      userName: "",
-      voiceURI: "",
-      contact: "",
-      calUrl: "",
-      apiKey: "",
-      routines: [
-        { id: 1, text: "Sesión de inglés (15 min)", done: false },
-        { id: 2, text: "Lectura estratégica (20 min)", done: false },
-        { id: 3, text: "Entrenamiento físico", done: false }
-      ],
-      agenda: [
-        { id: 1, time: "09:00", title: "Bloque de trabajo profundo" },
-        { id: 2, time: "13:00", title: "Práctica de guitarra" },
-        { id: 3, time: "18:30", title: "Sesión de inglés conversacional" }
-      ],
-      coaches: [
-        {
-          id: "eng",
-          name: "Coach Inglés",
-          icon: "🇺🇸",
-          goal: "Mejorar fluidez y vocabulario diario",
-          plan: "Aprende 5 expresiones útiles, repítelas en voz alta y construye 3 frases propias."
-        },
-        {
-          id: "gtr",
-          name: "Mentor Guitarra",
-          icon: "🎸",
-          goal: "Dominar nuevas interpretaciones musicales",
-          plan: "Calienta con cambios de acordes 5 min y practica una canción nueva con metrónomo."
-        },
-        {
-          id: "fit",
-          name: "Protocolo Fitness",
-          icon: "💪",
-          goal: "Entrenamiento físico y reducción de peso",
-          plan: "20 min de cardio constante + 3 rondas de sentadillas, flexiones y plancha."
-        }
-      ]
-    };
-
-    let state = loadState();
-    let activeCoachId = null;
-    let timerInterval = null;
-    let timerSeconds = 1500;
-    let lastNotifiedKey = "";
-
-    function loadState() {
-      try {
-        const saved = localStorage.getItem("pym_hud_state_v1");
-        if (saved) return { ...defaultState, ...JSON.parse(saved) };
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultState));
-    }
-
-    function saveState() {
-      localStorage.setItem("pym_hud_state_v1", JSON.stringify(state));
-    }
-
-    function applyLang() {
-      const t = I18N[state.lang] || I18N.es;
-      document.getElementById("lang-select").value = state.lang;
-      document.getElementById("ui-subtitle").textContent = t.subtitle;
-      document.getElementById("ui-routine-title").textContent = t.routineTitle;
-      document.getElementById("ui-progress-label").textContent = t.progressLabel;
-      document.getElementById("ui-agenda-title").textContent = t.agendaTitle;
-      document.getElementById("ui-next-label").textContent = t.nextLabel;
-      document.getElementById("ui-network-title").textContent = t.networkTitle;
-    }
-
-    function speakText(text) {
-      document.getElementById("console-output").textContent = text;
-      const pear = document.getElementById("pear-core");
-      pear.classList.add("pear-active");
-      setTimeout(() => pear.classList.remove("pear-active"), 2600);
-
-      if (!state.voiceOn || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-
-      // Always pronounce P.Y.M. / PYM as "Pim"
-      const spokenText = String(text).replace(/\bP\.?Y\.?M\.?\b/gi, "Pim");
-      const utter = new SpeechSynthesisUtterance(spokenText);
-      const t = I18N[state.lang] || I18N.es;
-      utter.lang = t.locale;
-      utter.rate = 0.94;
-      utter.pitch = 1.03;
-
-      const voices = window.speechSynthesis.getVoices();
-      let selected = voices.find(v => v.voiceURI === state.voiceURI);
-      if (!selected) {
-        selected = voices.find(v => v.lang.startsWith(state.lang) && /female|paulina|monica|helena|sabina|luciana|samantha|amelie/i.test(v.name))
-          || voices.find(v => v.lang.startsWith(state.lang));
-      }
-      if (selected) utter.voice = selected;
-      window.speechSynthesis.speak(utter);
-    }
-
-    function populateVoices() {
-      const sel = document.getElementById("set-voice");
-      if (!("speechSynthesis" in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      sel.innerHTML = `<option value="">Automática (estilo azafata)</option>`;
-      voices.forEach(v => {
-        const opt = document.createElement("option");
-        opt.value = v.voiceURI;
-        opt.textContent = `${v.name} (${v.lang})`;
-        if (v.voiceURI === state.voiceURI) opt.selected = true;
-        sel.appendChild(opt);
-      });
-    }
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-      populateVoices();
-    }
-
-    function updateClock() {
-      const now = new Date();
-      const t = I18N[state.lang] || I18N.es;
-      document.getElementById("clock-time").textContent = now.toLocaleTimeString(t.locale, { hour12: false });
-      document.getElementById("clock-date").textContent = now.toLocaleDateString(t.locale);
-
-      const hhmm = now.toTimeString().slice(0, 5);
-      const key = `${now.toDateString()}-${hhmm}`;
-      if (key !== lastNotifiedKey) {
-        const match = state.agenda.find(a => a.time === hhmm);
-        if (match) {
-          lastNotifiedKey = key;
-          const msg = `Atención. Es momento de iniciar: ${match.title}.`;
-          showToast(msg);
-          speakText(msg);
-          if ("Notification" in window && Notification.permission === "granted") {
-            new Notification("P.Y.M. Agenda", { body: msg });
-          }
-        }
-      }
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 5000);
-    }
-
-    function renderRoutines() {
-      const list = document.getElementById("routine-list");
-      list.innerHTML = "";
-      let doneCount = 0;
-      state.routines.forEach(item => {
-        if (item.done) doneCount++;
-        const li = document.createElement("li");
-        li.className = "item-row";
-        li.innerHTML = `
-          <div class="item-left">
-            <input type="checkbox" ${item.done ? "checked" : ""} />
-            <span class="item-text ${item.done ? "done" : ""}">${item.text}</span>
-          </div>
-          <button class="del-btn" title="Eliminar">✕</button>
-        `;
-        li.querySelector("input").addEventListener("change", () => {
-          item.done = !item.done;
-          saveState();
-          renderRoutines();
-        });
-        li.querySelector(".del-btn").addEventListener("click", () => {
-          state.routines = state.routines.filter(r => r.id !== item.id);
-          saveState();
-          renderRoutines();
-        });
-        list.appendChild(li);
-      });
-      const total = state.routines.length;
-      const pct = total ? Math.round((doneCount / total) * 100) : 0;
-      document.getElementById("routine-pct").textContent = `${pct}%`;
-      document.getElementById("routine-count").textContent = `${doneCount}/${total}`;
-      document.getElementById("routine-fill").style.width = `${pct}%`;
-    }
-
-    function renderAgenda() {
-      const list = document.getElementById("agenda-list");
-      list.innerHTML = "";
-      state.agenda.sort((a, b) => a.time.localeCompare(b.time));
-      state.agenda.forEach(ev => {
-        const li = document.createElement("li");
-        li.className = "item-row";
-        li.innerHTML = `
-          <div class="item-left">
-            <span class="badge-time">${ev.time}</span>
-            <span class="item-text">${ev.title}</span>
-          </div>
-          <button class="del-btn" title="Eliminar">✕</button>
-        `;
-        li.querySelector(".del-btn").addEventListener("click", () => {
-          state.agenda = state.agenda.filter(x => x.id !== ev.id);
-          saveState();
-          renderAgenda();
-        });
-        list.appendChild(li);
-      });
-      document.getElementById("agenda-count").textContent = state.agenda.length;
-      if (state.agenda.length) {
-        const nowHHMM = new Date().toTimeString().slice(0, 5);
-        const upcoming = state.agenda.find(a => a.time >= nowHHMM) || state.agenda[0];
-        document.getElementById("next-event-title").textContent = upcoming.title;
-        document.getElementById("next-event-time").textContent = upcoming.time;
-      } else {
-        document.getElementById("next-event-title").textContent = "Sin eventos programados";
-        document.getElementById("next-event-time").textContent = "--:--";
-      }
-    }
-
-    function renderCoaches() {
-      const left = document.getElementById("nodes-left");
-      const right = document.getElementById("nodes-right");
-      left.innerHTML = "";
-      right.innerHTML = "";
-      state.coaches.forEach((c, idx) => {
-        const node = document.createElement("div");
-        node.className = "coach-node";
-        node.dataset.id = c.id;
-        node.innerHTML = `<div class="coach-node-icon">${c.icon}</div><div class="coach-node-label">${c.name}</div>`;
-        node.addEventListener("click", () => openCoach(c.id));
-        if (idx % 2 === 0) left.appendChild(node);
-        else right.appendChild(node);
-      });
-      requestAnimationFrame(drawCircuits);
-    }
-
-    function drawCircuits() {
-      const svg = document.getElementById("circuit-lines");
-      const container = document.getElementById("core-network");
-      const pear = document.getElementById("pear-core");
-      if (!svg || !container || !pear) return;
-      const cRect = container.getBoundingClientRect();
-      const pRect = pear.getBoundingClientRect();
-      const px = pRect.left - cRect.left + pRect.width / 2;
-      const py = pRect.top - cRect.top + pRect.height * 0.56;
-
-      svg.setAttribute("viewBox", `0 0 ${cRect.width} ${cRect.height}`);
-      svg.innerHTML = "";
-
-      container.querySelectorAll(".coach-node").forEach(node => {
-        const r = node.getBoundingClientRect();
-        const isLeft = r.left < pRect.left;
-        const x1 = isLeft ? r.right - cRect.left : r.left - cRect.left;
-        const y1 = r.top - cRect.top + r.height / 2;
-        const mx = (x1 + px) / 2;
-
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", `M ${x1} ${y1} L ${mx} ${y1} L ${mx} ${py} L ${px} ${py}`);
-        path.setAttribute("fill", "none");
-        path.setAttribute("stroke", "#a3ff12");
-        path.setAttribute("stroke-width", "1.6");
-        path.setAttribute("stroke-opacity", "0.65");
-        svg.appendChild(path);
-
-        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        dot.setAttribute("cx", x1);
-        dot.setAttribute("cy", y1);
-        dot.setAttribute("r", "3");
-        dot.setAttribute("fill", "#d9ff00");
-        svg.appendChild(dot);
-      });
-    }
-
-    function openCoach(id) {
-      const c = state.coaches.find(x => x.id === id);
-      if (!c) return;
-      activeCoachId = id;
-      document.getElementById("coach-modal-title").textContent = `${c.icon} ${c.name}`;
-      document.getElementById("coach-modal-goal").textContent = `Objetivo: ${c.goal}`;
-      document.getElementById("coach-modal-plan").textContent = c.plan;
-      resetTimer();
-      openModal("modal-coach");
-      speakText(`Abriendo ${c.name}. ${c.goal}.`);
-    }
-
-    function formatTimer(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function resetTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerSeconds = 1500;
-      document.getElementById("coach-timer").textContent = formatTimer(timerSeconds);
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    // EVENTS
-    window.addEventListener("resize", drawCircuits);
-
-    document.getElementById("lang-select").addEventListener("change", e => {
-      state.lang = e.target.value;
-      saveState();
-      applyLang();
-      speakText(I18N[state.lang].greeting);
-    });
-
-    document.getElementById("btn-voice-toggle").addEventListener("click", () => {
-      state.voiceOn = !state.voiceOn;
-      document.getElementById("voice-label").textContent = state.voiceOn ? "VOZ ON" : "VOZ OFF";
-      saveState();
-    });
-
-    document.getElementById("btn-alerts").addEventListener("click", () => {
-      if ("Notification" in window) {
-        Notification.requestPermission().then(p => {
-          showToast(p === "granted" ? "Alertas de escritorio activadas." : "Alertas internas activas.");
-        });
-      } else {
-        showToast("Alertas visuales activas.");
-      }
-    });
-
-    document.getElementById("btn-settings").addEventListener("click", () => {
-      document.getElementById("set-user").value = state.userName || "";
-      document.getElementById("set-contact").value = state.contact || "";
-      document.getElementById("set-cal").value = state.calUrl || "";
-      document.getElementById("set-apikey").value = state.apiKey || "";
-      populateVoices();
-      openModal("modal-settings");
-    });
-
-    document.getElementById("settings-form").addEventListener("submit", e => {
-      e.preventDefault();
-      state.userName = document.getElementById("set-user").value.trim();
-      state.voiceURI = document.getElementById("set-voice").value;
-      state.contact = document.getElementById("set-contact").value.trim();
-      state.calUrl = document.getElementById("set-cal").value.trim();
-      state.apiKey = document.getElementById("set-apikey").value.trim();
-      saveState();
-      closeModal("modal-settings");
-      speakText("Configuración privada guardada en este navegador.");
-    });
-
-    document.getElementById("btn-cta").addEventListener("click", () => openModal("modal-cta"));
-    document.getElementById("cta-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("cta-name").value.trim();
-      const contact = document.getElementById("cta-contact").value.trim();
-      const goal = document.getElementById("cta-goal").value.trim();
-      closeModal("modal-cta");
-      showToast(`Solicitud registrada para ${name}. ¡Gracias!`);
-      speakText(`Gracias ${name}. Su solicitud para obtener P.Y.M. ha sido registrada.`);
-      if (state.contact && state.contact.includes("@")) {
-        const subject = encodeURIComponent(`Solicitud P.Y.M. de ${name}`);
-        const body = encodeURIComponent(`Nombre: ${name}\nContacto: ${contact}\nObjetivo: ${goal}`);
-        window.open(`mailto:${state.contact}?subject=${subject}&body=${body}`, "_blank");
-      }
-      e.target.reset();
-    });
-
-    document.getElementById("btn-new-coach").addEventListener("click", () => openModal("modal-new-coach"));
-    document.getElementById("new-coach-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("nc-name").value.trim();
-      const icon = document.getElementById("nc-icon").value.trim() || "🧠";
-      const goal = document.getElementById("nc-goal").value.trim();
-      const plan = document.getElementById("nc-plan").value.trim() || "Sesión enfocada de entrenamiento diario.";
-      state.coaches.push({ id: "c_" + Date.now(), name, icon, goal, plan });
-      saveState();
-      renderCoaches();
-      closeModal("modal-new-coach");
-      e.target.reset();
-      speakText(`Nuevo nodo conectado a P.Y.M.: ${name}.`);
-    });
-
-    document.getElementById("btn-timer-start").addEventListener("click", () => {
-      if (timerInterval) return;
-      timerInterval = setInterval(() => {
-        if (timerSeconds > 0) {
-          timerSeconds--;
-          document.getElementById("coach-timer").textContent = formatTimer(timerSeconds);
-        } else {
-          resetTimer();
-          speakText("Tiempo de sesión completado. Excelente trabajo.");
-        }
-      }, 1000);
-    });
-
-    document.getElementById("btn-timer-reset").addEventListener("click", resetTimer);
-    document.getElementById("btn-coach-speak").addEventListener("click", () => {
-      const c = state.coaches.find(x => x.id === activeCoachId);
-      if (c) speakText(`${c.name}. ${c.plan}`);
-    });
-
-    document.getElementById("btn-coach-delete").addEventListener("click", () => {
-      if (!activeCoachId) return;
-      state.coaches = state.coaches.filter(x => x.id !== activeCoachId);
-      saveState();
-      renderCoaches();
-      closeModal("modal-coach");
-    });
-
-    document.getElementById("routine-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const text = document.getElementById("routine-input").value.trim();
-      if (!text) return;
-      state.routines.push({ id: Date.now(), text, done: false });
-      document.getElementById("routine-input").value = "";
-      saveState();
-      renderRoutines();
-    });
-
-    document.getElementById("agenda-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const time = document.getElementById("agenda-time").value;
-      const title = document.getElementById("agenda-input").value.trim();
-      if (!time || !title) return;
-      state.agenda.push({ id: Date.now(), time, title });
-      document.getElementById("agenda-input").value = "";
-      saveState();
-      renderAgenda();
-    });
-
-    document.getElementById("pear-core").addEventListener("click", () => {
-      const greet = state.userName
-        ? `A sus órdenes, ${state.userName}. Bienvenido a bordo a P.Y.M.`
-        : I18N[state.lang].greeting;
-      speakText(greet);
-    });
-
-    document.getElementById("btn-summary").addEventListener("click", () => {
-      const done = state.routines.filter(r => r.done).length;
-      const total = state.routines.length;
-      speakText(`Resumen del día: lleva ${done} de ${total} actividades de rutina y tiene ${state.agenda.length} bloques en agenda.`);
-    });
-
-    document.getElementById("btn-focus").addEventListener("click", () => {
-      speakText("Modo Focus activado. Minimice distracciones y concéntrese en su siguiente objetivo.");
-    });
-
-    document.getElementById("btn-diag").addEventListener("click", () => {
-      speakText(`Diagnóstico P.Y.M. nominal. ${state.coaches.length} nodos de coaching conectados y operando correctamente.`);
-    });
-
-    document.getElementById("cmd-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const val = document.getElementById("cmd-input").value.trim();
-      if (!val) return;
-      document.getElementById("cmd-input").value = "";
-      speakText(`Comando recibido en P.Y.M.: ${val}`);
-    });
-
-    document.getElementById("btn-mic").addEventListener("click", () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast("Tu navegador no soporta dictado por voz.");
-        return;
-      }
-      const rec = new SR();
-      rec.lang = (I18N[state.lang] || I18N.es).locale;
-      rec.onresult = ev => {
-        const transcript = ev.results[0][0].transcript;
-        document.getElementById("cmd-input").value = transcript;
-        speakText(`Entendido: ${transcript}`);
+    (function () {
+      var KEY = "pym_hud_clean_v1";
+      var defaults = {
+        lang: "es",
+        voiceOn: true,
+        userName: "",
+        apiKey: "",
+        cycles: 0,
+        tasks: [
+          { id: 1, text: "Elegir 2-3 prioridades (5 min)", done: false },
+          { id: 2, text: "Práctica de inglés (15 min)", done: false },
+          { id: 3, text: "Entrenamiento físico (15 min)", done: false }
+        ],
+        agenda: [
+          { id: 1, time: "09:00", title: "Preparar jornada (5 min)" },
+          { id: 2, time: "09:05", title: "Ciclo 15/3: Trabajo profundo" },
+          { id: 3, time: "18:30", title: "Sesión de inglés" }
+        ],
+        coaches: [
+          { id: "eng", icon: "🇺🇸", name: "Coach Inglés", goal: "Fluidez en 15 min/día", plan: "Profesor de inglés práctico y breve.", chat: [] },
+          { id: "gtr", icon: "🎸", name: "Mentor Guitarra", goal: "Nuevas canciones", plan: "Mentor de guitarra en bloques de 15 min.", chat: [] },
+          { id: "fit", icon: "💪", name: "Protocolo Fitness", goal: "Energía y salud", plan: "Entrenador personal de rutinas cortas.", chat: [] }
+        ]
       };
-      rec.start();
-      showToast("Escuchando... habla ahora.");
-    });
 
-    // INIT
-    applyLang();
-    renderRoutines();
-    renderAgenda();
-    renderCoaches();
-    updateClock();
-    setInterval(updateClock, 1000);
+      var state = load();
+      var phase = "focus"; // prep | focus | short | long
+      var seconds = 15 * 60;
+      var timerId = null;
+      var activeCoachId = null;
+
+      function load() {
+        try {
+          var raw = localStorage.getItem(KEY) || localStorage.getItem("pym_hud_state_v1");
+          if (raw) {
+            var p = JSON.parse(raw);
+            return {
+              lang: p.lang || "es",
+              voiceOn: typeof p.voiceOn === "boolean" ? p.voiceOn : true,
+              userName: p.userName || "",
+              apiKey: p.apiKey || "",
+              cycles: typeof p.cycles === "number" ? p.cycles : (typeof p.pomoCycles === "number" ? p.pomoCycles : 0),
+              tasks: Array.isArray(p.tasks) ? p.tasks : (Array.isArray(p.routines) ? p.routines : defaults.tasks),
+              agenda: Array.isArray(p.agenda) ? p.agenda : defaults.agenda,
+              coaches: Array.isArray(p.coaches) ? p.coaches.map(function (c) {
+                return { id: c.id, icon: c.icon || "🧠", name: c.name, goal: c.goal || "", plan: c.plan || "", chat: Array.isArray(c.chat) ? c.chat : [] };
+              }) : defaults.coaches
+            };
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(defaults));
+      }
+
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.display = "block";
+        setTimeout(function () { el.style.display = "none"; }, 3500);
+      }
+
+      function speak(text) {
+        document.getElementById("console-text").textContent = text;
+        var pear = document.getElementById("pear-core");
+        pear.classList.add("pear-active");
+        setTimeout(function () { pear.classList.remove("pear-active"); }, 2200);
+        if (!state.voiceOn || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          var spoken = String(text).replace(/\bP\.?Y\.?M\.?\b/gi, "Pim");
+          var u = new SpeechSynthesisUtterance(spoken);
+          u.lang = state.lang === "en" ? "en-US" : (state.lang === "pt" ? "pt-BR" : (state.lang === "fr" ? "fr-FR" : "es-ES"));
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function mmss(s) {
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      function renderTimer() {
+        document.getElementById("pomo-timer").textContent = mmss(seconds);
+        var pill = document.getElementById("phase-pill");
+        pill.className = "phase-pill";
+        if (phase === "prep") pill.textContent = "1. PREPARAR · 5 MIN";
+        else if (phase === "focus") pill.textContent = "2. ENFOQUE · 15 MIN";
+        else if (phase === "short") { pill.textContent = "PAUSA CORTA · 3 MIN"; pill.classList.add("short"); }
+        else { pill.textContent = "3. DESCANSO · 15 MIN"; pill.classList.add("long"); }
+
+        var done = state.cycles % 4;
+        if (state.cycles > 0 && done === 0 && phase === "long") done = 4;
+        for (var i = 1; i <= 4; i++) {
+          document.getElementById("d" + i).className = i <= done ? "c-dot done" : "c-dot";
+        }
+        document.getElementById("cycle-lbl").textContent = "(" + done + "/4)";
+        document.getElementById("btn-pomo-toggle").textContent = timerId ? "⏸ Pausar" : "▶ Iniciar";
+
+        ["prep", "focus", "short", "long"].forEach(function (p) {
+          document.getElementById("ch-" + p).className = (p === phase) ? "chip selected" : "chip";
+        });
+      }
+
+      function setPhase(next, announce) {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        phase = next;
+        seconds = next === "prep" ? 300 : (next === "short" ? 180 : 900);
+        renderTimer();
+        if (announce) {
+          if (next === "prep") speak("Preparación de 5 minutos. Elige tus prioridades.");
+          else if (next === "focus") speak("Enfoque de 15 minutos. Silencia distracciones.");
+          else if (next === "short") speak("Pausa de 3 minutos. Estírate y toma agua.");
+          else speak("Descanso largo de 15 minutos. ¡Buen trabajo!");
+        }
+      }
+
+      function toggleTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+          renderTimer();
+          return;
+        }
+        timerId = setInterval(function () {
+          if (seconds > 0) {
+            seconds--;
+            renderTimer();
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            if (phase === "focus") {
+              state.cycles++;
+              save();
+              if (state.cycles % 4 === 0) setPhase("long", true);
+              else setPhase("short", true);
+            } else {
+              setPhase("focus", true);
+            }
+          }
+        }, 1000);
+        renderTimer();
+      }
+
+      function renderTasks() {
+        var ul = document.getElementById("task-list");
+        ul.innerHTML = "";
+        var doneCount = 0;
+        state.tasks.forEach(function (t) {
+          if (t.done) doneCount++;
+          var li = document.createElement("li");
+          li.className = "row";
+          li.innerHTML = '<div class="row-left"><input type="checkbox" /><span class="row-text"></span></div><button type="button" class="icon-btn" data-act="go">🎯</button><button type="button" class="icon-btn" data-act="del">✕</button>';
+          var cb = li.querySelector("input");
+          var sp = li.querySelector(".row-text");
+          cb.checked = !!t.done;
+          sp.textContent = t.text;
+          if (t.done) sp.classList.add("done");
+          cb.onchange = function () { t.done = !t.done; save(); renderTasks(); };
+          li.querySelector('[data-act="go"]').onclick = function () {
+            document.getElementById("active-task-lbl").textContent = "Enfocando: " + t.text;
+            setPhase("focus", false);
+            toggleTimer();
+            speak("Iniciando 15 minutos en: " + t.text);
+          };
+          li.querySelector('[data-act="del"]').onclick = function () {
+            state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
+            save(); renderTasks();
+          };
+          ul.appendChild(li);
+        });
+        document.getElementById("task-stats").textContent = doneCount + "/" + state.tasks.length;
+      }
+
+      function renderAgenda() {
+        var ul = document.getElementById("agenda-list");
+        ul.innerHTML = "";
+        state.agenda.sort(function (a, b) { return a.time.localeCompare(b.time); });
+        state.agenda.forEach(function (a) {
+          var li = document.createElement("li");
+          li.className = "row";
+          li.innerHTML = '<div class="row-left"><span class="time-tag"></span><span class="row-text"></span></div><button type="button" class="icon-btn">✕</button>';
+          li.querySelector(".time-tag").textContent = a.time;
+          li.querySelector(".row-text").textContent = a.title;
+          li.querySelector("button").onclick = function () {
+            state.agenda = state.agenda.filter(function (x) { return x.id !== a.id; });
+            save(); renderAgenda();
+          };
+          ul.appendChild(li);
+        });
+        document.getElementById("agenda-count").textContent = state.agenda.length;
+      }
+
+      function renderCoaches() {
+        var grid = document.getElementById("coach-grid");
+        grid.innerHTML = "";
+        state.coaches.forEach(function (c) {
+          var card = document.createElement("div");
+          card.className = "coach-card";
+          card.innerHTML = '<div class="coach-emoji"></div><div class="coach-name"></div><div class="coach-goal"></div>';
+          card.querySelector(".coach-emoji").textContent = c.icon;
+          card.querySelector(".coach-name").textContent = c.name;
+          card.querySelector(".coach-goal").textContent = c.goal;
+          card.onclick = function () { openCoach(c.id); };
+          grid.appendChild(card);
+        });
+      }
+
+      function renderChat(c) {
+        var box = document.getElementById("mc-chat");
+        box.innerHTML = "";
+        if (!c.chat || !c.chat.length) {
+          var d = document.createElement("div");
+          d.className = "msg ai";
+          d.textContent = "Hola, soy " + c.name + ". ¿Cómo te ayudo en este bloque?";
+          box.appendChild(d);
+          return;
+        }
+        c.chat.forEach(function (m) {
+          var d = document.createElement("div");
+          d.className = "msg " + m.role;
+          d.textContent = m.text;
+          box.appendChild(d);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function openCoach(id) {
+        var c = state.coaches.find(function (x) { return x.id === id; });
+        if (!c) return;
+        activeCoachId = id;
+        document.getElementById("mc-title").textContent = c.icon + " " + c.name;
+        document.getElementById("mc-goal").textContent = c.goal;
+        renderChat(c);
+        document.getElementById("modal-coach").classList.add("open");
+      }
+
+      window.closeModal = function (id) {
+        document.getElementById(id).classList.remove("open");
+      };
+
+      function askGemini(prompt, sys) {
+        var k = (state.apiKey || "").trim();
+        if (!k) return Promise.resolve("Modo demo. Agrega tu API Key en ⚙️ Ajustes para respuestas reales.");
+        return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(k), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sys }] },
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { maxOutputTokens: 280, temperature: 0.7 }
+          })
+        }).then(function (r) {
+          if (!r.ok) throw new Error("Error API " + r.status);
+          return r.json();
+        }).then(function (d) {
+          return (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0].text) || "Sin respuesta.";
+        });
+      }
+
+      // NAV TABS
+      document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        btn.onclick = function () {
+          var tab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.remove("active"); });
+          document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+          btn.classList.add("active");
+          document.getElementById("view-" + tab).classList.add("active");
+        };
+      });
+
+      // EVENTS
+      document.getElementById("btn-voice").onclick = function () {
+        state.voiceOn = !state.voiceOn;
+        save();
+        this.textContent = state.voiceOn ? "🔊 Voz ON" : "🔇 Voz OFF";
+        this.classList.toggle("active", state.voiceOn);
+        if (state.voiceOn) speak("Voz de P.Y.M. activada.");
+      };
+      document.getElementById("btn-open-guide").onclick = function () { document.getElementById("modal-guide").classList.add("open"); };
+      document.getElementById("btn-open-settings").onclick = function () {
+        document.getElementById("set-name").value = state.userName;
+        document.getElementById("set-lang").value = state.lang;
+        document.getElementById("set-key").value = state.apiKey;
+        document.getElementById("modal-settings").classList.add("open");
+      };
+      document.getElementById("settings-form").onsubmit = function (e) {
+        e.preventDefault();
+        state.userName = document.getElementById("set-name").value.trim();
+        state.lang = document.getElementById("set-lang").value;
+        state.apiKey = document.getElementById("set-key").value.trim();
+        save();
+        closeModal("modal-settings");
+        toast("Ajustes guardados.");
+        speak("Ajustes guardados.");
+      };
+
+      document.getElementById("pear-core").onclick = function () {
+        var g = state.userName ? "A sus órdenes, " + state.userName + ". Bienvenido a bordo a P.Y.M." : "Bienvenido a bordo a P.Y.M. ¿En qué nos enfocamos ahora?";
+        speak(g);
+      };
+      document.getElementById("btn-pomo-toggle").onclick = toggleTimer;
+      document.getElementById("btn-pomo-reset").onclick = function () { setPhase(phase, false); };
+      document.getElementById("ch-prep").onclick = function () { setPhase("prep", true); };
+      document.getElementById("ch-focus").onclick = function () { setPhase("focus", true); };
+      document.getElementById("ch-short").onclick = function () { setPhase("short", true); };
+      document.getElementById("ch-long").onclick = function () { setPhase("long", true); };
+
+      document.getElementById("btn-mic").onclick = function () {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { toast("Tu navegador no soporta micrófono."); return; }
+        var rec = new SR();
+        rec.lang = state.lang === "en" ? "en-US" : "es-ES";
+        rec.onresult = function (ev) {
+          var q = ev.results[0][0].transcript;
+          document.getElementById("console-text").textContent = "Pensando...";
+          askGemini(q, "Eres P.Y.M. (pronunciado Pim), asistente breve y práctico.").then(speak).catch(function (err) { speak(err.message); });
+        };
+        rec.start();
+        toast("Escuchando...");
+      };
+
+      document.getElementById("task-form").onsubmit = function (e) {
+        e.preventDefault();
+        var v = document.getElementById("task-input").value.trim();
+        if (!v) return;
+        state.tasks.push({ id: Date.now(), text: v, done: false });
+        document.getElementById("task-input").value = "";
+        save(); renderTasks();
+      };
+      document.getElementById("agenda-form").onsubmit = function (e) {
+        e.preventDefault();
+        var tm = document.getElementById("agenda-time").value;
+        var ti = document.getElementById("agenda-input").value.trim();
+        if (!tm || !ti) return;
+        state.agenda.push({ id: Date.now(), time: tm, title: ti });
+        document.getElementById("agenda-input").value = "";
+        save(); renderAgenda();
+      };
+
+      document.getElementById("btn-open-new-coach").onclick = function () { document.getElementById("modal-new-coach").classList.add("open"); };
+      document.getElementById("new-coach-form").onsubmit = function (e) {
+        e.preventDefault();
+        var name = document.getElementById("nc-name").value.trim();
+        var icon = document.getElementById("nc-icon").value.trim() || "🧠";
+        var goal = document.getElementById("nc-goal").value.trim();
+        var plan = document.getElementById("nc-plan").value.trim();
+        state.coaches.push({ id: "c_" + Date.now(), name: name, icon: icon, goal: goal, plan: plan, chat: [] });
+        save(); renderCoaches();
+        closeModal("modal-new-coach");
+        e.target.reset();
+        toast("Coach creado.");
+        speak("Nuevo coach agregado: " + name);
+      };
+
+      document.getElementById("mc-form").onsubmit = function (e) {
+        e.preventDefault();
+        var c = state.coaches.find(function (x) { return x.id === activeCoachId; });
+        if (!c) return;
+        var inp = document.getElementById("mc-input");
+        var txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = "";
+        c.chat.push({ role: "user", text: txt });
+        c.chat.push({ role: "ai", text: "..." });
+        renderChat(c);
+        askGemini(txt, "Eres " + c.name + ". " + c.goal + ". " + c.plan).then(function (rep) {
+          c.chat[c.chat.length - 1] = { role: "ai", text: rep };
+          save(); renderChat(c); speak(rep);
+        }).catch(function (err) {
+          c.chat[c.chat.length - 1] = { role: "ai", text: err.message };
+          renderChat(c);
+        });
+      };
+
+      document.getElementById("btn-del-coach").onclick = function () {
+        state.coaches = state.coaches.filter(function (x) { return x.id !== activeCoachId; });
+        save(); renderCoaches();
+        closeModal("modal-coach");
+      };
+
+      function tickClock() {
+        var d = new Date();
+        var h = d.getHours(), m = d.getMinutes();
+        document.getElementById("clock").textContent = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+      }
+
+      // INIT
+      document.getElementById("btn-voice").textContent = state.voiceOn ? "🔊 Voz ON" : "🔇 Voz OFF";
+      document.getElementById("btn-voice").classList.toggle("active", state.voiceOn);
+      renderTimer();
+      renderTasks();
+      renderAgenda();
+      renderCoaches();
+      tickClock();
+      setInterval(tickClock, 15000);
+    })();
   </script>
 </body>
 </html>
