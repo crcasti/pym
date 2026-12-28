@@ -771,15 +771,18 @@
         ].join("\n");
       }
 
-      function askGemini(q, sys) {
+      function askGemini(q, sys, onChunk) {
         var k = (state.apiKey || "").trim();
         if (!k) return Promise.resolve("Modo demo. Agrega tu API Key en ⚙️.");
         var models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"];
         var i = 0;
+
         function next() {
           var controller = new AbortController();
-          var timer = setTimeout(function () { controller.abort(); }, 7000);
-          return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent?key=" + encodeURIComponent(k), {
+          var timer = setTimeout(function () { controller.abort(); }, 8000);
+          var url = "https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":streamGenerateContent?alt=sse&key=" + encodeURIComponent(k);
+
+          return fetch(url, {
             method: "POST",
             signal: controller.signal,
             headers: { "Content-Type": "application/json" },
@@ -787,7 +790,7 @@
               systemInstruction: { parts: [{ text: sys }] },
               contents: [{ role: "user", parts: [{ text: q }] }],
               generationConfig: {
-                maxOutputTokens: 280,
+                maxOutputTokens: 320,
                 temperature: 0.6,
                 thinkingConfig: { thinkingBudget: 0 }
               }
@@ -795,9 +798,35 @@
           }).then(function (r) {
             clearTimeout(timer);
             if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
-            return r.json();
-          }).then(function (d) {
-            return (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0].text) || "Sin respuesta.";
+            var reader = r.body.getReader();
+            var decoder = new TextDecoder("utf-8");
+            var fullText = "";
+            var buffer = "";
+
+            function read() {
+              return reader.read().then(function (res) {
+                if (res.done) return fullText || "Sin respuesta.";
+                buffer += decoder.decode(res.value, { stream: true });
+                var lines = buffer.split("\n");
+                buffer = lines.pop();
+                lines.forEach(function (line) {
+                  if (line.indexOf("data: ") === 0) {
+                    var raw = line.slice(6).trim();
+                    if (!raw || raw === "[DONE]") return;
+                    try {
+                      var obj = JSON.parse(raw);
+                      var chunk = obj && obj.candidates && obj.candidates[0] && obj.candidates[0].content && obj.candidates[0].content.parts && obj.candidates[0].content.parts[0] && obj.candidates[0].content.parts[0].text;
+                      if (chunk) {
+                        fullText += chunk;
+                        if (onChunk) onChunk(fullText);
+                      }
+                    } catch (e) {}
+                  }
+                });
+                return read();
+              });
+            }
+            return read();
           }).catch(function (err) {
             clearTimeout(timer);
             i++;
