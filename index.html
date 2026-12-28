@@ -380,7 +380,7 @@
           <div class="orb-core">PYM</div>
         </div>
 
-        <p class="briefing-text" id="pym-output">Consultando temperatura en Santiago y preparando tu resumen del día...</p>
+        <p class="briefing-text" id="pym-output">Hola Carlos. Consultando la temperatura en Santiago y preparando tu resumen completo...</p>
 
         <div class="quick-row">
           <button type="button" class="chip" id="btn-briefing">🎙️ Briefing</button>
@@ -474,7 +474,7 @@
           <span class="eyebrow">CONTEXTO, SPOTIFY & PUENTE</span>
         </div>
         <form id="context-form">
-          <div class="field"><label>Tu nombre</label><input type="text" id="ctx-name" placeholder="Ej: Carlos" /></div>
+          <div class="field"><label>Tu nombre</label><input type="text" id="ctx-name" placeholder="Carlos" /></div>
           <div class="field"><label>Modelo de negocio / Proyecto</label><textarea id="ctx-business" rows="2" placeholder="Qué haces y cuál es tu objetivo principal..."></textarea></div>
           <div class="field"><label>Prioridades actuales (30–90 días)</label><textarea id="ctx-priorities" rows="2" placeholder="Tus 2-3 focos clave..."></textarea></div>
           <div class="field"><label>Playlist de Spotify</label><input type="text" id="ctx-spotify" placeholder="https://open.spotify.com/playlist/..." /></div>
@@ -563,7 +563,7 @@
       var KEY = "pym_exec_v2";
       var DEFAULT_SP = "https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ";
       var defaults = {
-        lang: "es", voiceOn: true, apiKey: "", userName: "", business: "", priorities: "",
+        lang: "es", voiceOn: true, apiKey: "", userName: "Carlos", business: "", priorities: "",
         spotifyUrl: DEFAULT_SP, bridgeUrl: "",
         pulse: { hubspot: "", slack: "", notion: "", drive: "" },
         pomoCycles: 0,
@@ -598,7 +598,7 @@
               lang: p.lang || "es",
               voiceOn: typeof p.voiceOn === "boolean" ? p.voiceOn : true,
               apiKey: p.apiKey || "",
-              userName: p.userName || "",
+              userName: p.userName || "Carlos",
               business: p.business || "",
               priorities: p.priorities || "",
               spotifyUrl: p.spotifyUrl || DEFAULT_SP,
@@ -630,17 +630,36 @@
         if (f && f.src !== e) f.src = e;
       }
 
+      function pickFridayVoice(langCode) {
+        var voices = window.speechSynthesis.getVoices() || [];
+        var isEs = langCode.indexOf("es") === 0;
+        if (isEs) {
+          var esVoices = voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf("es") === 0; });
+          var preferred = ["monica", "mónica", "paulina", "helena", "sabina", "marisol", "lucia", "lucía", "siri", "paloma", "valeria"];
+          for (var i = 0; i < preferred.length; i++) {
+            var found = esVoices.find(function (v) { return v.name.toLowerCase().indexOf(preferred[i]) !== -1; });
+            if (found) return found;
+          }
+          return esVoices[0] || null;
+        }
+        return voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf("en") === 0 && /samantha|moira|karen|serena|victoria/i.test(v.name); }) || null;
+      }
+
       function speak(text, updateMain) {
         if (updateMain !== false) document.getElementById("pym-output").textContent = text;
         var orb = document.getElementById("pym-orb");
         orb.classList.add("speaking");
-        setTimeout(function () { orb.classList.remove("speaking"); }, 2600);
+        setTimeout(function () { orb.classList.remove("speaking"); }, 2800);
         if (!state.voiceOn || !window.speechSynthesis) return;
         try {
           window.speechSynthesis.cancel();
           var u = new SpeechSynthesisUtterance(String(text).replace(/\bP\.?Y\.?M\.?\b/gi, "Pin"));
-          u.lang = state.lang === "en" ? "en-US" : "es-ES";
-          u.rate = 0.96;
+          var lc = state.lang === "en" ? "en-US" : "es-ES";
+          u.lang = lc;
+          var v = pickFridayVoice(lc);
+          if (v) u.voice = v;
+          u.rate = 0.94;
+          u.pitch = 1.02;
           window.speechSynthesis.speak(u);
           spokenOnce = true;
         } catch (e) {}
@@ -660,14 +679,16 @@
       }
 
       function buildBriefing() {
-        var h = new Date().getHours();
-        var s = h < 12 ? "Buenos días" : (h < 19 ? "Buenas tardes" : "Buenas noches");
-        var n = state.userName ? ", " + state.userName : ", jefe";
-        var w = weather.temp !== null ? "En Santiago hay " + weather.temp + " grados, " + weather.label + ". " : "";
+        var nombre = state.userName || "Carlos";
+        var w = weather.temp !== null ? "La temperatura actual en Santiago es de " + weather.temp + " grados, con cielo " + weather.label + ". " : "Los sensores climáticos de Santiago están en línea. ";
         var pend = state.tasks.filter(function (t) { return !t.done; });
-        var t = pend.length ? "Tienes " + pend.length + " prioridades pendientes, empezando por: " + pend[0].text + ". " : "Sin prioridades pendientes. ";
-        var a = state.agenda.length ? "Próximo bloque: " + state.agenda[0].time + " " + state.agenda[0].title + ". " : "";
-        return s + n + ". " + w + t + a + "Tu música está lista. PYM en línea.";
+        var t = pend.length ? "Tienes " + pend.length + " prioridades pendientes, empezando por: " + pend[0].text + ". " : "No tienes prioridades pendientes por ahora. ";
+        var a = state.agenda.length ? "Tu próximo bloque en agenda es a las " + state.agenda[0].time + ": " + state.agenda[0].title + ". " : "Tu agenda está despejada hoy. ";
+        var eco = [];
+        if (state.pulse.hubspot) eco.push("HubSpot: " + state.pulse.hubspot);
+        if (state.pulse.slack) eco.push("Slack: " + state.pulse.slack);
+        var ecoTxt = eco.length ? eco.join(". ") + ". " : "Slack, HubSpot, Notion y Drive están listos para sincronizar. ";
+        return "Hola " + nombre + ". " + w + t + a + ecoTxt + "Tu música en Spotify está lista para trabajar. Todos los sistemas de PYM están en línea.";
       }
 
       function playBriefing(force) {
@@ -683,14 +704,14 @@
 
       function buildCtx() {
         return [
-          "Eres PYM (escrito siempre PYM), asistente ejecutivo estilo F.R.I.D.A.Y.",
-          "Usuario: " + (state.userName || "jefe") + " | Santiago " + (weather.temp !== null ? weather.temp + "°C" : ""),
+          "Eres PYM (escrito siempre PYM), asistente ejecutivo estilo F.R.I.D.A.Y. de Tony Stark.",
+          "Usuario: " + (state.userName || "Carlos") + " | Santiago " + (weather.temp !== null ? weather.temp + "°C" : ""),
           "Negocio: " + (state.business || "no especificado"),
           "Prioridades 30-90d: " + (state.priorities || "no especificadas"),
           "Hoy: " + state.tasks.map(function (t) { return (t.done ? "[x] " : "[ ] ") + t.text; }).join("; "),
           "Agenda: " + state.agenda.map(function (a) { return a.time + " " + a.title; }).join("; "),
           "Pulso: HubSpot=" + (state.pulse.hubspot || "ok") + " | Slack=" + (state.pulse.slack || "ok"),
-          "Responde conciso y directo en español."
+          "Responde conciso, sereno y directo en español."
         ].join("\n");
       }
 
@@ -776,7 +797,7 @@
 
       function renderChat(c) {
         var b = document.getElementById("mc-chat"); b.innerHTML = "";
-        (c.chat && c.chat.length ? c.chat : [{ role: "ai", text: "Hola, soy " + c.name + "." }]).forEach(function (m) {
+        (c.chat && c.chat.length ? c.chat : [{ role: "ai", text: "Hola Carlos, soy " + c.name + "." }]).forEach(function (m) {
           var d = document.createElement("div"); d.className = "msg " + m.role; d.textContent = m.text; b.appendChild(d);
         });
         b.scrollTop = b.scrollHeight;
@@ -861,7 +882,7 @@
 
       document.getElementById("context-form").onsubmit = function (e) {
         e.preventDefault();
-        state.userName = document.getElementById("ctx-name").value.trim();
+        state.userName = document.getElementById("ctx-name").value.trim() || "Carlos";
         state.business = document.getElementById("ctx-business").value.trim();
         state.priorities = document.getElementById("ctx-priorities").value.trim();
         state.spotifyUrl = document.getElementById("ctx-spotify").value.trim() || DEFAULT_SP;
@@ -877,6 +898,11 @@
           toast("Sincronizado.");
         }).catch(function () { toast("Error al sincronizar."); });
       };
+
+      // Pre-cargar voces disponibles en iPadOS/Safari
+      if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = function () {};
+      }
 
       // INIT
       document.getElementById("ctx-name").value = state.userName;
