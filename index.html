@@ -774,30 +774,40 @@
       function askGemini(q, sys) {
         var k = (state.apiKey || "").trim();
         if (!k) return Promise.resolve("Modo demo. Agrega tu API Key en ⚙️.");
-        var models = ["gemini-2.0-flash", "gemini-flash-latest", "gemini-2.5-flash"];
+        var models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"];
         var i = 0;
         function next() {
+          var controller = new AbortController();
+          var timer = setTimeout(function () { controller.abort(); }, 7000);
           return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent?key=" + encodeURIComponent(k), {
-            method: "POST", headers: { "Content-Type": "application/json" },
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sys }] },
               contents: [{ role: "user", parts: [{ text: q }] }],
-              generationConfig: { maxOutputTokens: 320 }
+              generationConfig: {
+                maxOutputTokens: 280,
+                temperature: 0.6,
+                thinkingConfig: { thinkingBudget: 0 }
+              }
             })
           }).then(function (r) {
+            clearTimeout(timer);
             if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
             return r.json();
           }).then(function (d) {
             return (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0].text) || "Sin respuesta.";
           }).catch(function (err) {
+            clearTimeout(timer);
             i++;
-            if ((err.status === 404 || err.status === 503 || err.status === 429) && i < models.length) return next();
+            if (i < models.length) return next();
             throw err;
           });
         }
         return next();
       }
-
+      
       function renderHomeSummary() {
         var box = document.getElementById("home-summary");
         box.innerHTML = "";
