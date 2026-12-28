@@ -694,7 +694,7 @@
       function speak(text, updateMain) {
         var cleanText = String(text || "");
         if (updateMain !== false) {
-          document.getElementById("pym-output").textContent = cleanText;
+          document.getElementById("pym-output").innerHTML = formatMarkdown(text);
         }
         var orb = document.getElementById("pym-orb");
         orb.classList.add("speaking");
