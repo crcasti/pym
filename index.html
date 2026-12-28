@@ -43,7 +43,7 @@
 
     .shell { width: 100%; max-width: 780px; }
 
-    /* TOPBAR EQUILIBRADA */
+    /* TOPBAR */
     .topbar {
       display: flex;
       align-items: center;
@@ -94,7 +94,7 @@
       position: relative;
       width: 144px;
       height: 144px;
-      margin: 0 auto 16px;
+      margin: 0 auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -111,8 +111,8 @@
       border-top-color: var(--lime);
       animation: spinRev 10s linear infinite;
     }
-    .orb-wrap.speaking .orb-ring-2 { animation-duration: 2s; border-top-color: var(--bright); }
-    .orb-wrap.speaking .orb-core { box-shadow: 0 0 42px rgba(163, 255, 18, 0.78); }
+    .orb-wrap.speaking .orb-ring-2 { animation-duration: 1.8s; border-top-color: var(--bright); }
+    .orb-wrap.speaking .orb-core { box-shadow: 0 0 46px rgba(163, 255, 18, 0.85); }
     .orb-core {
       width: 84px; height: 84px; border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #d9ff00, #3e8a00 58%, #07190a 95%);
@@ -120,6 +120,14 @@
       display: flex; align-items: center; justify-content: center;
       font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 1rem;
       letter-spacing: 2px; color: #031004;
+    }
+
+    .tap-hint {
+      font-size: 0.72rem;
+      color: var(--lime);
+      opacity: 0.85;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
     }
 
     .briefing-text {
@@ -176,7 +184,7 @@
       cursor: pointer; padding: 0 6px;
     }
 
-    /* RESUMEN EN 2 COLUMNAS (EQUILIBRIO) */
+    /* BENTO */
     .bento {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -221,7 +229,6 @@
     .next-line:last-child { margin-bottom: 0; }
     .tag { font-family: 'Orbitron', sans-serif; font-size: 0.68rem; color: var(--lime); white-space: nowrap; }
 
-    /* TIRA COMPACTA DE HERRAMIENTAS */
     .tools-mini {
       display: flex;
       flex-wrap: wrap;
@@ -371,7 +378,7 @@
       </div>
     </header>
 
-    <!-- VISTA 1: PYM (TÉRMINO MEDIO: ORBE + 3 ACCIONES + RESUMEN + SPOTIFY COMPACTO) -->
+    <!-- VISTA 1: PYM -->
     <section class="view active" id="view-pym">
       <div class="hero">
         <div class="orb-wrap" id="pym-orb" title="Toca para escuchar el resumen del día">
@@ -379,6 +386,7 @@
           <div class="orb-ring-2"></div>
           <div class="orb-core">PYM</div>
         </div>
+        <div class="tap-hint" id="tap-hint">Toca el orbe PYM o "Briefing" para escuchar la voz</div>
 
         <p class="briefing-text" id="pym-output">Hola Carlos. Consultando la temperatura en Santiago y preparando tu resumen completo...</p>
 
@@ -431,7 +439,7 @@
       </div>
     </section>
 
-    <!-- VISTA 2: COACHES (AQUÍ VIVE FOCO 15/3) -->
+    <!-- VISTA 2: COACHES -->
     <section class="view" id="view-coaches">
       <div class="card">
         <div class="card-head">
@@ -538,7 +546,7 @@
     </div>
   </div>
 
-  <!-- MODAL API -->
+  <!-- MODAL AJUSTES -->
   <div class="modal-bg" id="modal-settings">
     <div class="modal">
       <div class="modal-head">
@@ -560,7 +568,7 @@
 
   <script>
     (function () {
-      var KEY = "pym_exec_v2";
+      var KEY = "pym_exec_v3";
       var DEFAULT_SP = "https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ";
       var defaults = {
         lang: "es", voiceOn: true, apiKey: "", userName: "Carlos", business: "", priorities: "",
@@ -587,11 +595,12 @@
       var activeCoachId = null;
       var pomoPhase = "focus", pomoSec = 900, pomoTimer = null;
       var weather = { temp: null, label: "" };
-      var lastBriefing = "", spokenOnce = false;
+      var lastBriefing = "";
+      var hasSpokenOnce = false;
 
       function load() {
         try {
-          var raw = localStorage.getItem(KEY) || localStorage.getItem("pym_exec_v1");
+          var raw = localStorage.getItem(KEY) || localStorage.getItem("pym_exec_v2") || localStorage.getItem("pym_exec_v1");
           if (raw) {
             var p = JSON.parse(raw);
             return {
@@ -617,7 +626,12 @@
       }
 
       function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-      function toast(m) { var e = document.getElementById("toast"); e.textContent = m; e.style.display = "block"; setTimeout(function () { e.style.display = "none"; }, 2800); }
+      function toast(m) {
+        var e = document.getElementById("toast");
+        e.textContent = m;
+        e.style.display = "block";
+        setTimeout(function () { e.style.display = "none"; }, 2600);
+      }
 
       function toEmbed(url) {
         var m = String(url || "").match(/open\.spotify\.com\/(intl-[a-z]+\/)?(playlist|album|track|episode|show)\/([a-zA-Z0-9]+)/i);
@@ -631,6 +645,7 @@
       }
 
       function pickFridayVoice(langCode) {
+        if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
         var voices = window.speechSynthesis.getVoices() || [];
         var isEs = langCode.indexOf("es") === 0;
         if (isEs) {
@@ -646,26 +661,48 @@
       }
 
       function speak(text, updateMain) {
-        if (updateMain !== false) document.getElementById("pym-output").textContent = text;
+        var cleanText = String(text || "");
+        if (updateMain !== false) {
+          document.getElementById("pym-output").textContent = cleanText;
+        }
         var orb = document.getElementById("pym-orb");
         orb.classList.add("speaking");
-        setTimeout(function () { orb.classList.remove("speaking"); }, 2800);
-        if (!state.voiceOn || !window.speechSynthesis) return;
+        setTimeout(function () { orb.classList.remove("speaking"); }, 3200);
+
+        if (!state.voiceOn || !("speechSynthesis" in window)) return;
         try {
-          window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(String(text).replace(/\bP\.?Y\.?M\.?\b/gi, "Pin"));
+          // Escrito siempre PYM, pronunciado como "pin"
+          var spokenText = cleanText.replace(/\bP\.?Y\.?M\.?\b/gi, "Pin");
+          var synth = window.speechSynthesis;
+          if (synth.speaking || synth.pending) synth.cancel();
+
+          var u = new SpeechSynthesisUtterance(spokenText);
           var lc = state.lang === "en" ? "en-US" : "es-ES";
           u.lang = lc;
           var v = pickFridayVoice(lc);
           if (v) u.voice = v;
           u.rate = 0.94;
           u.pitch = 1.02;
-          window.speechSynthesis.speak(u);
-          spokenOnce = true;
+          u.volume = 1.0;
+
+          u.onstart = function () {
+            hasSpokenOnce = true;
+            var h = document.getElementById("tap-hint");
+            if (h) h.style.display = "none";
+          };
+          u.onend = function () {
+            orb.classList.remove("speaking");
+          };
+          // Pequeño respiro tras cancel() para evitar bug silencioso de Safari iPadOS
+          setTimeout(function () {
+            try { synth.speak(u); } catch (err) {}
+          }, 80);
         } catch (e) {}
       }
 
-      function wLabel(c) { return c === 0 ? "despejado" : (c <= 3 ? "parcialmente nublado" : (c <= 67 ? "con lluvia" : "variable")); }
+      function wLabel(c) {
+        return c === 0 ? "despejado" : (c <= 3 ? "parcialmente nublado" : (c <= 67 ? "con lluvia" : "variable"));
+      }
       function fetchWeather() {
         return fetch("https://api.open-meteo.com/v1/forecast?latitude=-33.45&longitude=-70.66&current_weather=true&timezone=America%2FSantiago")
           .then(function (r) { return r.json(); })
@@ -675,32 +712,51 @@
               weather.label = wLabel(d.current_weather.weathercode);
               document.getElementById("weather-pill").textContent = "Santiago · " + weather.temp + "°C";
             }
-          }).catch(function () {});
+          }).catch(function () {
+            document.getElementById("weather-pill").textContent = "Santiago · en línea";
+          });
       }
 
       function buildBriefing() {
         var nombre = state.userName || "Carlos";
-        var w = weather.temp !== null ? "La temperatura actual en Santiago es de " + weather.temp + " grados, con cielo " + weather.label + ". " : "Los sensores climáticos de Santiago están en línea. ";
+        var w = weather.temp !== null
+          ? "La temperatura actual en Santiago es de " + weather.temp + " grados, con cielo " + weather.label + ". "
+          : "Los sensores climáticos de Santiago están en línea. ";
         var pend = state.tasks.filter(function (t) { return !t.done; });
-        var t = pend.length ? "Tienes " + pend.length + " prioridades pendientes, empezando por: " + pend[0].text + ". " : "No tienes prioridades pendientes por ahora. ";
-        var a = state.agenda.length ? "Tu próximo bloque en agenda es a las " + state.agenda[0].time + ": " + state.agenda[0].title + ". " : "Tu agenda está despejada hoy. ";
+        var t = pend.length
+          ? "Tienes " + pend.length + " prioridades pendientes, empezando por: " + pend[0].text + ". "
+          : "No tienes prioridades pendientes por ahora. ";
+        var a = state.agenda.length
+          ? "Tu próximo bloque en agenda es a las " + state.agenda[0].time + ": " + state.agenda[0].title + ". "
+          : "Tu agenda está despejada hoy. ";
         var eco = [];
         if (state.pulse.hubspot) eco.push("HubSpot: " + state.pulse.hubspot);
         if (state.pulse.slack) eco.push("Slack: " + state.pulse.slack);
-        var ecoTxt = eco.length ? eco.join(". ") + ". " : "Slack, HubSpot, Notion y Drive están listos para sincronizar. ";
+        var ecoTxt = eco.length
+          ? eco.join(". ") + ". "
+          : "Slack, HubSpot, Notion y Drive están listos para sincronizar. ";
         return "Hola " + nombre + ". " + w + t + a + ecoTxt + "Tu música en Spotify está lista para trabajar. Todos los sistemas de PYM están en línea.";
       }
 
-      function playBriefing(force) {
+      function playBriefing(fromUser) {
         lastBriefing = buildBriefing();
         document.getElementById("pym-output").textContent = lastBriefing;
-        if (force || !spokenOnce) speak(lastBriefing, true);
+        if (fromUser) speak(lastBriefing, true);
       }
 
-      document.addEventListener("pointerdown", function unlock() {
-        if (!spokenOnce && state.voiceOn && lastBriefing) speak(lastBriefing, false);
-        document.removeEventListener("pointerdown", unlock);
-      }, { once: true });
+      // Desbloqueo real para Safari/iPad: reproduce el briefing completo en el PRIMER toque en cualquier lugar
+      function unlockAndSpeakOnce() {
+        if (hasSpokenOnce) return;
+        hasSpokenOnce = true;
+        var h = document.getElementById("tap-hint");
+        if (h) h.style.display = "none";
+        if (state.voiceOn) {
+          lastBriefing = buildBriefing();
+          speak(lastBriefing, true);
+        }
+      }
+      document.addEventListener("touchstart", unlockAndSpeakOnce, { once: true, passive: true });
+      document.addEventListener("click", unlockAndSpeakOnce, { once: true });
 
       function buildCtx() {
         return [
@@ -723,13 +779,21 @@
         function next() {
           return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent?key=" + encodeURIComponent(k), {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: q }] }], generationConfig: { maxOutputTokens: 320 } })
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sys }] },
+              contents: [{ role: "user", parts: [{ text: q }] }],
+              generationConfig: { maxOutputTokens: 320 }
+            })
           }).then(function (r) {
             if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
             return r.json();
           }).then(function (d) {
             return (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0].text) || "Sin respuesta.";
-          }).catch(function (err) { i++; if (err.status === 404 && i < models.length) return next(); throw err; });
+          }).catch(function (err) {
+            i++;
+            if (err.status === 404 && i < models.length) return next();
+            throw err;
+          });
         }
         return next();
       }
@@ -838,8 +902,8 @@
         };
       });
 
-      document.getElementById("pym-orb").onclick = function () { playBriefing(true); };
-      document.getElementById("btn-briefing").onclick = function () { playBriefing(true); };
+      document.getElementById("pym-orb").onclick = function () { hasSpokenOnce = true; playBriefing(true); };
+      document.getElementById("btn-briefing").onclick = function () { hasSpokenOnce = true; playBriefing(true); };
       document.querySelectorAll(".chip[data-q]").forEach(function (ch) { ch.onclick = function () { runQuery(ch.getAttribute("data-q")); }; });
 
       document.getElementById("btn-voice").onclick = function () { state.voiceOn = !state.voiceOn; save(); this.textContent = state.voiceOn ? "🔊" : "🔇"; this.classList.toggle("active", state.voiceOn); };
@@ -899,7 +963,6 @@
         }).catch(function () { toast("Error al sincronizar."); });
       };
 
-      // Pre-cargar voces disponibles en iPadOS/Safari
       if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
         window.speechSynthesis.onvoiceschanged = function () {};
       }
