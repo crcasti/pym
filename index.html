@@ -990,16 +990,38 @@ function formatMarkdown(text) {
   if (!q) return;
   var out = document.getElementById("pym-output");
   out.innerHTML = "<p>Pensando...</p>";
-  askGemini(q, buildCtx(), function (partialText) {
-    out.innerHTML = formatMarkdown(partialText);
-  }).then(function (finalText) {
-    out.innerHTML = formatMarkdown(finalText);
-    speak(finalText.replace(/[#*`]/g, ""), true);
-  }).catch(function (err) {
-    speak("Error: " + err.message, true);
-  });
-}
 
+  var ask = function () {
+    askGemini(q, buildCtx(), function (partialText) {
+      out.innerHTML = formatMarkdown(partialText);
+    }).then(function (finalText) {
+      out.innerHTML = formatMarkdown(finalText);
+      speak(finalText.replace(/[#*`]/g, ""), true);
+    }).catch(function (err) {
+      speak("Error: " + err.message, true);
+    });
+  };
+
+  // Si preguntas por Drive o un archivo/excel, busca primero en TODO tu Drive
+  var match = q.match(/(?:drive|archivo|excel|busca(?:r)?|encuentra(?:r)?)\s+(?:de\s+|el\s+|la\s+|un\s+|llamado\s+)?["“]?([^"”?\.]{3,40})/i);
+  if (state.bridgeUrl && match && match[1]) {
+    out.innerHTML = "<p>Buscando en Google Drive...</p>";
+    var term = match[1].trim();
+    fetch(state.bridgeUrl + "?q=" + encodeURIComponent(term))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.drive) {
+          state.pulse.drive = d.drive;
+          save();
+        }
+        ask();
+      })
+      .catch(function () { ask(); });
+  } else {
+    ask();
+  }
+}
+      
       document.querySelectorAll(".nav-btn").forEach(function (b) {
         b.onclick = function () {
           document.querySelectorAll(".nav-btn").forEach(function (x) { x.classList.remove("active"); });
