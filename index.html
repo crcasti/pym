@@ -958,10 +958,18 @@
       window.closeModal = function (id) { document.getElementById(id).classList.remove("open"); };
 
       function runQuery(q) {
-        if (!q) return;
-        document.getElementById("pym-output").textContent = "Pensando...";
-        askGemini(q, buildCtx()).then(function (r) { speak(r, true); }).catch(function (e) ...
-      }
+  if (!q) return;
+  var out = document.getElementById("pym-output");
+  out.innerHTML = "<p>Pensando...</p>";
+  askGemini(q, buildCtx(), function (partialText) {
+    out.innerHTML = formatMarkdown(partialText);
+  }).then(function (finalText) {
+    out.innerHTML = formatMarkdown(finalText);
+    speak(finalText.replace(/[#*`]/g, ""), true);
+  }).catch(function (err) {
+    speak("Error: " + err.message, true);
+  });
+}
 
       document.querySelectorAll(".nav-btn").forEach(function (b) {
         b.onclick = function () {
