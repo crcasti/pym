@@ -957,6 +957,31 @@
       }
       window.closeModal = function (id) { document.getElementById(id).classList.remove("open"); };
 
+function formatMarkdown(text) {
+  var safe = String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  safe = safe
+    .replace(/^###\s+(.*)$/gm, "<h3>$1</h3>")
+    .replace(/^##\s+(.*)$/gm, "<h3>$1</h3>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/^\s*[\*\-]\s+(.*)$/gm, "<li>$1</li>");
+
+  safe = safe.replace(/(<li>[\s\S]*?<\/li>)/g, "<ul>$1</ul>");
+  safe = safe.replace(/<\/ul>\s*<ul>/g, "");
+
+  return safe
+    .split(/\n{2,}/)
+    .map(function (b) {
+      b = b.trim();
+      if (!b || b.indexOf("<h3>") === 0 || b.indexOf("<ul>") === 0) return b;
+      return "<p>" + b.replace(/\n/g, "<br>") + "</p>";
+    })
+    .join("");
+}
+      
       function runQuery(q) {
   if (!q) return;
   var out = document.getElementById("pym-output");
