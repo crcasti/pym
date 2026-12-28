@@ -791,7 +791,7 @@
             return (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0].text) || "Sin respuesta.";
           }).catch(function (err) {
             i++;
-            if (err.status === 404 && i < models.length) return next();
+            if ((err.status === 404 || err.status === 503 || err.status === 429) && i < models.length) return next();
             throw err;
           });
         }
