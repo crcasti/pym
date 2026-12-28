@@ -790,17 +790,21 @@
       document.addEventListener("click", unlockAndSpeakOnce, { once: true });
 
       function buildCtx() {
-        return [
-          "Eres PYM (escrito siempre PYM), asistente ejecutivo estilo F.R.I.D.A.Y. de Tony Stark.",
-          "Usuario: " + (state.userName || "Carlos") + " | Santiago " + (weather.temp !== null ? weather.temp + "°C" : ""),
-          "Negocio: " + (state.business || "no especificado"),
-          "Prioridades 30-90d: " + (state.priorities || "no especificadas"),
-          "Hoy: " + state.tasks.map(function (t) { return (t.done ? "[x] " : "[ ] ") + t.text; }).join("; "),
-          "Agenda: " + state.agenda.map(function (a) { return a.time + " " + a.title; }).join("; "),
-          "Pulso: HubSpot=" + (state.pulse.hubspot || "ok") + " | Slack=" + (state.pulse.slack || "ok"),
-          "Responde conciso, sereno y directo en español."
-        ].join("\n");
-      }
+  return [
+    "Eres PYM (escrito siempre PYM), asistente ejecutivo estilo F.R.I.D.A.Y. de Tony Stark.",
+    "Usuario: " + (state.userName || "Carlos") + " | Santiago " + (weather.temp !== null ? weather.temp + "°C" : ""),
+    "Negocio: " + (state.business || "no especificado"),
+    "Prioridades 30-90d: " + (state.priorities || "no especificadas"),
+    "Hoy: " + state.tasks.map(function (t) { return (t.done ? "[x] " : "[ ] ") + t.text; }).join("; "),
+    "Agenda: " + state.agenda.map(function (a) { return a.time + " " + a.title; }).join("; "),
+    "Pulso: HubSpot=" + (state.pulse.hubspot || "sin datos") +
+      " | Slack=" + (state.pulse.slack || "sin datos") +
+      " | Notion=" + (state.pulse.notion || "sin datos") +
+      " | Google Drive=" + (state.pulse.drive || "sin datos"),
+    "Si el usuario pregunta por archivos de Drive, responde usando exactamente los nombres y links que aparecen en Google Drive arriba. Nunca inventes archivos.",
+    "Responde conciso, sereno y directo en español."
+  ].join("\n");
+}
 
       function askGemini(q, sys, onChunk) {
         var k = (state.apiKey || "").trim();
