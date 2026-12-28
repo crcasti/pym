@@ -1065,7 +1065,7 @@ function formatMarkdown(text) {
         fetch(state.bridgeUrl).then(function (r) { return r.json(); }).then(function (d) {
           state.pulse = Object.assign({}, state.pulse, d);
           save();
-          document.getElementById("eco-summary").textContent = d.drive ? "Drive: " + d.drive : "Datos actualizados de tus herramientas.";
+          document.getElementById("eco-summary").textContent = JSON.stringify(d);
         }).catch(function () { toast("Error al sincronizar."); });
       };
 
