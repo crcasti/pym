@@ -1019,21 +1019,20 @@ function formatMarkdown(text) {
 
 
  // Si preguntas por Drive o un archivo/excel, limpia la frase y busca la palabra clave en Drive
-  if (state.bridgeUrl && /(drive|archivo|achivo|excel|busca|encuentra)/i.test(q)) {
-    out.innerHTML = "<p>Buscando en Google Drive...</p>";
-    var stop = /\b(en|mi|el|la|los|las|un|una|de|del|por|favor|busca|buscar|encuentra|encontrar|archivo|achivo|excel|documento|sheet|hoja|google|drive|llamado|llamada|que|se|llama|donde|esta|tienes|puedes)\b/gi;
+  if (state.bridgeUrl && /(drive|archivo|achivo|excel|carpeta|busca|encuentra|hubspot|crm|deal|deals|negocio|contacto|empresa|ticket|tickets|mes|link|enlace|ficha|correo|email|telefono|teléfono)/i.test(q)) {
+    out.innerHTML = "<p>Consultando tu ecosistema...</p>";
+    var stop = /\b(en|mi|el|la|los|las|un|una|de|del|por|favor|busca|buscar|encuentra|encontrar|archivo|achivo|excel|documento|sheet|hoja|carpeta|google|drive|hubspot|crm|llamado|llamada|que|se|llama|donde|esta|tienes|puedes|dame|pasa|pasame|envia|enviame|link|enlace|ficha|contacto|empresa|deal|deals|negocio|ticket|tickets|dentro|correo|email|telefono|teléfono|número|numero|cuando|fue|creado|creada|cual|es|su)\b/gi;
     var term = q.replace(stop, " ").replace(/[?.,!¿¡"“”]/g, " ").replace(/\s+/g, " ").trim();
-    // Usa la palabra más larga/específica si quedan varias
-    var words = term.split(" ").filter(function (w) { return w.length >= 4; });
-    var finalTerm = words.length ? words[words.length - 1] : term;
 
-    fetch(state.bridgeUrl + "?q=" + encodeURIComponent(finalTerm))
+    var isMetric = /(cuantos|cuántos|cuantas|cuántas|cantidad|total|resumen|este mes|creados)/i.test(q);
+    var queryParam = isMetric ? "" : term;
+
+    fetch(state.bridgeUrl + "?q=" + encodeURIComponent(queryParam))
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d.drive) {
-          state.pulse.drive = d.drive;
-          save();
-        }
+        if (d.drive) state.pulse.drive = d.drive;
+        if (d.hubspot) state.pulse.hubspot = d.hubspot;
+        save();
         ask();
       })
       .catch(function () { ask(); });
