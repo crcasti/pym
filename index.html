@@ -9,6 +9,41 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
   
   <style>
+    @keyframes sp-bar {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+.sp-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  margin-left: 6px;
+}
+.sp-eq span {
+  width: 3px;
+  height: 4px;
+  background: #a3e635;
+  border-radius: 2px;
+  opacity: 0.35;
+}
+.sp-eq.playing span {
+  opacity: 1;
+  animation: sp-bar 0.9s ease-in-out infinite;
+}
+.sp-eq.playing span:nth-child(2) { animation-delay: 0.2s; }
+.sp-eq.playing span:nth-child(3) { animation-delay: 0.4s; }
+.sp-playing-btn {
+  background: #a3e635 !important;
+  color: #0a120a !important;
+  box-shadow: 0 0 14px rgba(163, 230, 53, 0.55);
+}
+.sp-paused-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #e5e7eb !important;
+  box-shadow: none;
+}
+    
     #pym-output {
   text-align: left;
   max-width: 720px;
@@ -551,10 +586,144 @@
         ">Desconectar</button>
       </div>
   </section>
-      
-     
-    </section>
 
+     <style>
+  @keyframes pym-scan {
+    0% { transform: translateY(-100%); opacity: 0; }
+    20% { opacity: 0.35; }
+    80% { opacity: 0.35; }
+    100% { transform: translateY(420px); opacity: 0; }
+  }
+  @keyframes pym-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.7); }
+    50% { box-shadow: 0 0 0 6px rgba(163, 230, 53, 0); }
+  }
+  .pym-hud-wrap {
+    position: relative;
+    overflow: hidden;
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(163, 230, 53, 0.35);
+    background:
+      linear-gradient(135deg, rgba(163,230,53,0.06) 0%, rgba(10,18,10,0.96) 45%, rgba(6,12,8,0.98) 100%),
+      repeating-linear-gradient(0deg, rgba(163,230,53,0.025) 0px, rgba(163,230,53,0.025) 1px, transparent 1px, transparent 22px),
+      repeating-linear-gradient(90deg, rgba(163,230,53,0.025) 0px, rgba(163,230,53,0.025) 1px, transparent 1px, transparent 22px);
+    box-shadow: inset 0 0 32px rgba(163,230,53,0.05), 0 12px 32px rgba(0,0,0,0.45);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .pym-hud-scan {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(163,230,53,0.65), transparent);
+    animation: pym-scan 5.5s linear infinite;
+    pointer-events: none;
+  }
+  .pym-dot-live {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #a3e635;
+    margin-right: 6px;
+    animation: pym-pulse 2s infinite;
+  }
+  .pym-hud-card {
+    position: relative;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(163,230,53,0.2);
+    backdrop-filter: blur(6px);
+  }
+  .pym-delta-up { color: #a3e635; }
+  .pym-delta-down { color: #f87171; }
+  .pym-delta-flat { color: #9ca3af; }
+</style>
+
+<section id="pym-hud" class="pym-hud-wrap">
+  <div class="pym-hud-scan"></div>
+
+  <!-- Encabezado tipo agente táctico -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px;">
+    <div style="display:flex; align-items:center;">
+      <span class="pym-dot-live"></span>
+      <span style="font-size:11px; letter-spacing:0.16em; color:#a3e635; font-weight:700;">
+        PYM · TELEMETRÍA EN VIVO
+      </span>
+    </div>
+    <span id="hud-updated" style="font-size:10px; color:#9ca3af; letter-spacing:0.06em;">
+      CONECTANDO CON BCCH…
+    </span>
+  </div>
+
+  <!-- Fila de indicadores oficiales (UF y Dólar CLP) -->
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+    <!-- UF -->
+    <div class="pym-hud-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:10px; color:#9ca3af; letter-spacing:0.12em;">UF · HOY</span>
+        <span id="hud-uf-delta" class="pym-delta-flat" style="font-size:10px; font-weight:700;">—</span>
+      </div>
+      <div id="hud-uf-val" style="font-size:20px; font-weight:700; color:#f3f4f6; margin:4px 0 6px;">$—</div>
+      <svg id="hud-uf-chart" viewBox="0 0 140 34" style="width:100%; height:34px; overflow:visible;"></svg>
+      <div id="hud-uf-meta" style="font-size:9px; color:#6b7280; margin-top:4px; letter-spacing:0.05em;">TENDENCIA 15 DÍAS</div>
+    </div>
+
+    <!-- Dólar CLP -->
+    <div class="pym-hud-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:10px; color:#9ca3af; letter-spacing:0.12em;">USD / CLP · BCCH</span>
+        <span id="hud-usd-delta" class="pym-delta-flat" style="font-size:10px; font-weight:700;">—</span>
+      </div>
+      <div id="hud-usd-val" style="font-size:20px; font-weight:700; color:#f3f4f6; margin:4px 0 6px;">$—</div>
+      <svg id="hud-usd-chart" viewBox="0 0 140 34" style="width:100%; height:34px; overflow:visible;"></svg>
+      <div id="hud-usd-meta" style="font-size:9px; color:#6b7280; margin-top:4px; letter-spacing:0.05em;">TENDENCIA 15 DÍAS</div>
+    </div>
+  </div>
+
+  <!-- Bloque anual de HubSpot (NYSE: HUBS) -->
+  <div class="pym-hud-card" style="padding:10px 12px 6px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span style="font-size:10px; color:#9ca3af; letter-spacing:0.12em;">HUBSPOT INC. · NYSE: HUBS</span>
+      <span style="font-size:9px; color:#a3e635; letter-spacing:0.1em;">RENDIMIENTO ANUAL (12M)</span>
+    </div>
+    <div style="border-radius:8px; overflow:hidden; height:230px;">
+      <div class="tradingview-widget-container" style="height:100%; width:100%;">
+        <div class="tradingview-widget-container__widget" style="height:100%; width:100%;"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {
+          "symbol": "NYSE:HUBS",
+          "width": "100%",
+          "height": "100%",
+          "locale": "es",
+          "dateRange": "12M",
+          "colorTheme": "dark",
+          "trendLineColor": "rgba(163, 230, 53, 1)",
+          "underLineColor": "rgba(163, 230, 53, 0.22)",
+          "underLineBottomColor": "rgba(163, 230, 53, 0)",
+          "isTransparent": true,
+          "autosize": true,
+          "largeChartUrl": ""
+        }
+        </script>
+      </div>
+    </div>
+  </div>
+
+  <!-- Línea de lectura táctica de PYM -->
+  <div id="hud-brief" style="
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-left: 2px solid #a3e635;
+    background: rgba(163,230,53,0.04);
+    font-size: 11px;
+    color: #d1d5db;
+    letter-spacing: 0.02em;
+  ">
+    PYM inicializando análisis de mercado…
+  </div>
+</section>
     <!-- VISTA 2: COACHES -->
     <section class="view" id="view-coaches">
       <div class="card">
@@ -1449,18 +1618,36 @@ if (typeof state !== "undefined" && state.pulse && state.pulse.calendar) {
       });
 
       spPlayer.addListener("player_state_changed", state => {
-        if (!state) return;
-        const t = state.track_window.current_track;
-        const trackEl = document.getElementById("sp-track");
-        const artistEl = document.getElementById("sp-artist");
-        const coverEl = document.getElementById("sp-cover");
-        if (trackEl) trackEl.textContent = t.name;
-        if (artistEl) artistEl.textContent = t.artists.map(a => a.name).join(", ");
-        if (coverEl && t.album.images[0]) {
-          coverEl.src = t.album.images[0].url;
-          coverEl.style.display = "block";
-        }
-      });
+      if (!state) return;
+      const t = state.track_window.current_track;
+      const isPlaying = !state.paused;
+    
+      const trackEl = document.getElementById("sp-track");
+      const artistEl = document.getElementById("sp-artist");
+      const coverEl = document.getElementById("sp-cover");
+      const toggleBtn = document.getElementById("sp-toggle");
+      const statusEl = document.getElementById("sp-status");
+    
+      if (trackEl) trackEl.textContent = t.name;
+      if (artistEl) artistEl.textContent = t.artists.map(a => a.name).join(", ");
+      if (coverEl && t.album.images[0]) {
+        coverEl.src = t.album.images[0].url;
+        coverEl.style.display = "block";
+      }
+    
+      if (toggleBtn) {
+        toggleBtn.textContent = isPlaying ? "⏸ Pausar" : "▶ Play";
+        toggleBtn.classList.toggle("sp-playing-btn", isPlaying);
+        toggleBtn.classList.toggle("sp-paused-btn", !isPlaying);
+      }
+
+  if (statusEl) {
+    statusEl.innerHTML = isPlaying
+      ? `Sonando <span class="sp-eq playing"><span></span><span></span><span></span></span>`
+      : `En pausa <span class="sp-eq"><span></span><span></span><span></span></span>`;
+    statusEl.style.color = isPlaying ? "#a3e635" : "#9ca3af";
+  }
+});
 
       spPlayer.addListener("initialization_error", ({ message }) => {
         if (statusEl) statusEl.textContent = "Error: " + message;
@@ -1516,6 +1703,90 @@ if (typeof state !== "undefined" && state.pulse && state.pulse.calendar) {
   }
 
   bootSpotify();
+})();
+
+   (async function cargarTelemetriaPym() {
+  const fmtCLP = n => "$" + Number(n).toLocaleString("es-CL", { maximumFractionDigits: 2 });
+
+  function renderAreaSparkline(svgId, valores, gradId) {
+    const svg = document.getElementById(svgId);
+    if (!svg || !valores || valores.length < 2) return;
+    const min = Math.min(...valores);
+    const max = Math.max(...valores);
+    const range = max - min || 1;
+    const w = 140, h = 30, pad = 3;
+
+    const coords = valores.map((v, i) => {
+      const x = (i / (valores.length - 1)) * w;
+      const y = h - ((v - min) / range) * (h - pad * 2) - pad;
+      return { x, y };
+    });
+
+    const linePts = coords.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const areaPts = `0,${h} ${linePts} ${w},${h}`;
+    const last = coords[coords.length - 1];
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a3e635" stop-opacity="0.38" />
+          <stop offset="100%" stop-color="#a3e635" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon fill="url(#${gradId})" points="${areaPts}" />
+      <polyline fill="none" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${linePts}" />
+      <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="2.8" fill="#a3e635" />
+    `;
+  }
+
+  function setDelta(elId, actual, previo) {
+    const el = document.getElementById(elId);
+    if (!el || !previo) return 0;
+    const pct = ((actual - previo) / previo) * 100;
+    const sign = pct > 0 ? "▲ +" : pct < 0 ? "▼ " : "— ";
+    el.textContent = `${sign}${pct.toFixed(2)}%`;
+    el.className = pct > 0 ? "pym-delta-up" : pct < 0 ? "pym-delta-down" : "pym-delta-flat";
+    return pct;
+  }
+
+  try {
+    const [ufRes, usdRes] = await Promise.all([
+      fetch("https://mindicador.cl/api/uf").then(r => r.json()),
+      fetch("https://mindicador.cl/api/dolar").then(r => r.json())
+    ]);
+
+    let ufHoy = null, usdHoy = null, usdDelta = 0;
+
+    if (ufRes.serie && ufRes.serie.length >= 2) {
+      ufHoy = ufRes.serie[0].valor;
+      document.getElementById("hud-uf-val").textContent = fmtCLP(ufHoy);
+      setDelta("hud-uf-delta", ufRes.serie[0].valor, ufRes.serie[1].valor);
+      renderAreaSparkline("hud-uf-chart", ufRes.serie.slice(0, 15).reverse().map(x => x.valor), "grad-uf");
+    }
+
+    if (usdRes.serie && usdRes.serie.length >= 2) {
+      usdHoy = usdRes.serie[0].valor;
+      document.getElementById("hud-usd-val").textContent = fmtCLP(usdHoy);
+      usdDelta = setDelta("hud-usd-delta", usdRes.serie[0].valor, usdRes.serie[1].valor);
+      renderAreaSparkline("hud-usd-chart", usdRes.serie.slice(0, 15).reverse().map(x => x.valor), "grad-usd");
+    }
+
+    const updatedEl = document.getElementById("hud-updated");
+    if (updatedEl) {
+      updatedEl.textContent = "SYNC " + new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    const briefEl = document.getElementById("hud-brief");
+    if (briefEl && ufHoy && usdHoy) {
+      const tonoUsd = usdDelta > 0.15 ? "con presión alcista" : usdDelta < -0.15 ? "retrocediendo frente al peso" : "estable";
+      briefEl.textContent = `PYM reporta: UF en ${fmtCLP(ufHoy)} y dólar ${tonoUsd} (${fmtCLP(usdHoy)}). HubSpot (HUBS) sincronizado en vista anual.`;
+    }
+  } catch (e) {
+    const updatedEl = document.getElementById("hud-updated");
+    if (updatedEl) updatedEl.textContent = "SIN CONEXIÓN BCCH";
+    const briefEl = document.getElementById("hud-brief");
+    if (briefEl) briefEl.textContent = "PYM no pudo leer mindicador.cl en este momento. Reintentando en la próxima carga.";
+  }
 })();
     
   </script>
