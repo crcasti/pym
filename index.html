@@ -591,7 +591,7 @@
     <span class="eyebrow">FACTURACIÓN 12M</span>
     <span id="facturacion-total" style="color:#00ff88;font-weight:700;font-size:0.9rem;">Cargando...</span>
   </div>
-  <div id="facturacion-chart" style="width:100%;height:120px;margin-top:8px;"></div>
+  <div id="facturacion-chart" style="width:100%;height:190px;margin-top:10px;"></div>
 </div>
       
     <section id="slack-panel" style="
@@ -1906,6 +1906,26 @@ async function cargarFacturacionPYM() {
 
   if (!totalEl || !chartEl) return;
 
+  const fmtCLP = (v) =>
+    new Intl.NumberFormat("es-CL", {
+      style: "currency",
+      currency: "CLP",
+      maximumFractionDigits: 0,
+    }).format(v);
+
+  const fmtCorto = (v) => {
+    if (v >= 1_000_000) return `$${(v / 1_000_000).toFixed(1).replace(".", ",")}M`;
+    if (v >= 1_000) return `$${Math.round(v / 1_000)}k`;
+    return `$${Math.round(v)}`;
+  };
+
+  const fmtMes = (m) => {
+    const meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+    const match = String(m).match(/^(\d{4})-(\d{2})/);
+    if (match) return `${meses[parseInt(match[2], 10) - 1]} ${match[1].slice(2)}`;
+    return String(m).slice(0, 6);
+  };
+
   try {
     const res = await fetch(WORKER_URL);
     const data = await res.json();
@@ -1916,46 +1936,72 @@ async function cargarFacturacionPYM() {
     }
 
     const serie = data.serie;
-    const sumaTotal = serie.reduce((acc, p) => acc + (p.total || 0), 0);
-    totalEl.textContent = new Intl.NumberFormat("es-CL", {
-      style: "currency",
-      currency: "CLP",
-      maximumFractionDigits: 0,
-    }).format(sumaTotal);
+    const sumNeto = serie.reduce((a, p) => a + (p.neto || 0), 0);
+    const sumBruto = serie.reduce((a, p) => a + (p.bruto || 0), 0);
 
-    const W = 400, H = 110, padX = 12, padY = 16;
-    const maxVal = Math.max(...serie.map(p => p.total), 1);
-    const stepX = serie.length > 1 ? (W - padX * 2) / (serie.length - 1) : 0;
+    totalEl.innerHTML = `
+      <span style="color:#00ff88;margin-right:12px;">● Neto ${fmtCLP(sumNeto)}</span>
+      <span style="color:#a3e635;">● Bruto ${fmtCLP(sumBruto)}</span>
+    `;
 
-    const coords = serie.map((p, i) => {
-      const x = padX + i * stepX;
-      const y = H - padY - ((p.total / maxVal) * (H - padY * 2));
-      return { x, y, mes: p.mes, total: p.total };
-    });
+    const W = 720, H = 185;
+    const padL = 56, padR = 16, padT = 16, padB = 30;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
 
-    const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x},${c.y}`).join(" ");
-    const areaPath = `${linePath} L${coords[coords.length - 1].x},${H - padY} L${coords[0].x},${H - padY} Z`;
+    const maxVal = Math.max(...serie.map(p => Math.max(p.neto || 0, p.bruto || 0)), 1);
+    const stepX = serie.length > 1 ? innerW / (serie.length - 1) : 0;
 
-    const dots = coords.map(c => {
-      const label = new Intl.NumberFormat("es-CL", {
-        style: "currency", currency: "CLP", maximumFractionDigits: 0
-      }).format(c.total);
-      return `<circle cx="${c.x}" cy="${c.y}" r="3" fill="#00ff88">
-                <title>${c.mes}: ${label}</title>
-              </circle>`;
+    const getX = (i) => padL + i * stepX;
+    const getY = (val) => padT + innerH - (val / maxVal) * innerH;
+
+    // Líneas guía y etiquetas del eje Y (0%, 50%, 100%)
+    const yTicks = [0, 0.5, 1];
+    const gridSVG = yTicks.map((t) => {
+      const val = maxVal * t;
+      const y = getY(val);
+      return `
+        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(163,230,53,0.12)" stroke-dasharray="3,4" />
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#9ca3af" font-size="11" font-family="inherit">${fmtCorto(val)}</text>
+      `;
     }).join("");
+
+    // Etiquetas del eje X (meses)
+    const xLabelsSVG = serie.map((p, i) => `
+      <text x="${getX(i)}" y="${H - 8}" text-anchor="middle" fill="#9ca3af" font-size="11" font-family="inherit">${fmtMes(p.mes)}</text>
+    `).join("");
+
+    const ptsNeto = serie.map((p, i) => ({ x: getX(i), y: getY(p.neto || 0), mes: fmtMes(p.mes), val: p.neto || 0 }));
+    const ptsBruto = serie.map((p, i) => ({ x: getX(i), y: getY(p.bruto || 0), mes: fmtMes(p.mes), val: p.bruto || 0 }));
+
+    const lineNeto = ptsNeto.map((c, i) => `${i === 0 ? "M" : "L"}${c.x},${c.y}`).join(" ");
+    const areaNeto = `${lineNeto} L${ptsNeto[ptsNeto.length - 1].x},${padT + innerH} L${ptsNeto[0].x},${padT + innerH} Z`;
+
+    const lineBruto = ptsBruto.map((c, i) => `${i === 0 ? "M" : "L"}${c.x},${c.y}`).join(" ");
+
+    const dotsNeto = ptsNeto.map(c =>
+      `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="#00ff88"><title>${c.mes} · Neto: ${fmtCLP(c.val)}</title></circle>`
+    ).join("");
+
+    const dotsBruto = ptsBruto.map(c =>
+      `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="#a3e635"><title>${c.mes} · Bruto: ${fmtCLP(c.val)}</title></circle>`
+    ).join("");
 
     chartEl.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;overflow:visible;">
         <defs>
-          <linearGradient id="pymGreenGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#00ff88" stop-opacity="0.35"/>
+          <linearGradient id="pymNetoGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00ff88" stop-opacity="0.30"/>
             <stop offset="100%" stop-color="#00ff88" stop-opacity="0.02"/>
           </linearGradient>
         </defs>
-        <path d="${areaPath}" fill="url(#pymGreenGrad)" />
-        <path d="${linePath}" fill="none" stroke="#00ff88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        ${dots}
+        ${gridSVG}
+        ${xLabelsSVG}
+        <path d="${areaNeto}" fill="url(#pymNetoGrad)" />
+        <path d="${lineBruto}" fill="none" stroke="#a3e635" stroke-width="2" stroke-dasharray="5,4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${lineNeto}" fill="none" stroke="#00ff88" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        ${dotsBruto}
+        ${dotsNeto}
       </svg>
     `;
   } catch (err) {
@@ -1964,6 +2010,7 @@ async function cargarFacturacionPYM() {
   }
 }
 
+cargarFacturacionPYM();
 cargarFacturacionPYM();
     
   </script>
