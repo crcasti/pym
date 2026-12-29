@@ -962,10 +962,18 @@
       window.closeModal = function (id) { document.getElementById(id).classList.remove("open"); };
 
 function formatMarkdown(text) {
+
   var safe = String(text || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+
+  // Aquí sí convertimos los links [Nombre](URL) en hipervínculos clicables
+      safe = safe.replace(
+  /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+  '<a href="$2" target="_blank" rel="noopener" style="color:#b8ff2c;text-decoration:underline;font-weight:600;">$1</a>'
+);
+  
 
   safe = safe
     .replace(/^###\s+(.*)$/gm, "<h3>$1</h3>")
@@ -984,6 +992,7 @@ function formatMarkdown(text) {
       return "<p>" + b.replace(/\n/g, "<br>") + "</p>";
     })
     .join("");
+  
 }
       
       function runQuery(q) {
@@ -1092,7 +1101,14 @@ function formatMarkdown(text) {
         fetch(state.bridgeUrl).then(function (r) { return r.json(); }).then(function (d) {
           state.pulse = Object.assign({}, state.pulse, d);
           save();
-          document.getElementById("eco-summary").textContent = JSON.stringify(d);
+        var ecoParts = [];
+          if (d.drive && !d.drive.startsWith("Error")) ecoParts.push("Drive conectado");
+          if (d.hubspot && !d.hubspot.includes("Falta")) ecoParts.push("HubSpot OK");
+          if (d.slack && !d.slack.includes("Falta")) ecoParts.push("Slack OK");
+          if (d.notion && !d.notion.includes("Falta")) ecoParts.push("Notion OK");
+          document.getElementById("eco-summary").textContent = ecoParts.length
+            ? ecoParts.join(" · ") + " — listo para consultar."
+            : "Sin herramientas conectadas aún.";
         }).catch(function () { toast("Error al sincronizar."); });
       };
 
