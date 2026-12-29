@@ -1269,7 +1269,10 @@ function formatMarkdown(text) {
     `;
   }).join("");
 }
-if (state.pulse && state.pulse.slack) renderSlackPendientes(state.pulse.slack);
+
+if (typeof state !== "undefined" && state.pulse && state.pulse.calendar) {
+  renderCalendarHoy(state.pulse.calendar);
+}
 
     function renderCalendarHoy(calText) {
   const list = document.getElementById("cal-list");
