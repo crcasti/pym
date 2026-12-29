@@ -1022,7 +1022,11 @@ function formatMarkdown(text) {
   if (state.bridgeUrl && /(drive|archivo|achivo|excel|carpeta|busca|encuentra|hubspot|crm|deal|deals|negocio|contacto|empresa|ticket|tickets|mes|link|enlace|ficha|correo|email|telefono|teléfono)/i.test(q)) {
     out.innerHTML = "<p>Consultando tu ecosistema...</p>";
     var stop = /\b(en|mi|el|la|los|las|un|una|de|del|por|favor|busca|buscar|encuentra|encontrar|archivo|achivo|excel|documento|sheet|hoja|carpeta|google|drive|hubspot|crm|llamado|llamada|que|se|llama|donde|esta|tienes|puedes|dame|pasa|pasame|envia|enviame|link|enlace|ficha|contacto|empresa|deal|deals|negocio|ticket|tickets|dentro|correo|email|telefono|teléfono|número|numero|cuando|fue|creado|creada|cual|es|su)\b/gi;
-    var term = q.replace(stop, " ").replace(/[?.,!¿¡"“”]/g, " ").replace(/\s+/g, " ").trim();
+   var term = q.replace(stop, " ")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[?.,!¿¡"“”]/g, " ")
+  .replace(/\s+/g, " ")
+  .trim();
 
     var isMetric = /(cuantos|cuántos|cuantas|cuántas|cantidad|total|resumen|este mes|creados)/i.test(q);
     var queryParam = isMetric ? "" : term;
