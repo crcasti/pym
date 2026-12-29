@@ -623,6 +623,7 @@
       };
 
       var state = load();
+      var chatHistory = [];
       var activeCoachId = null;
       var pomoPhase = "focus", pomoSec = 900, pomoTimer = null;
       var weather = { temp: null, label: "" };
@@ -809,9 +810,13 @@
       function askGemini(q, sys, onChunk) {
         var k = (state.apiKey || "").trim();
         if (!k) return Promise.resolve("Modo demo. Agrega tu API Key en ⚙️.");
-        var models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"];
+        var models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"];  
         var i = 0;
+        chatHistory.push({ role: "user", parts: [{ text: q }] });
+        if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
 
+  function next() {
+        
         function next() {
           var controller = new AbortController();
           var timer = setTimeout(function () { controller.abort(); }, 8000);
@@ -823,7 +828,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sys }] },
-              contents: [{ role: "user", parts: [{ text: q }] }],
+              contents: chatHistory,
               generationConfig: {
                 maxOutputTokens: 700,
                 temperature: 0.6,
@@ -840,7 +845,10 @@
 
             function read() {
               return reader.read().then(function (res) {
-                if (res.done) return fullText || "Sin respuesta.";
+                if (res.done) {
+                if (fullText) chatHistory.push({ role: "model", parts: [{ text: fullText }] });
+                return fullText || "Sin respuesta.";
+              }
                 buffer += decoder.decode(res.value, { stream: true });
                 var lines = buffer.split("\n");
                 buffer = lines.pop();
