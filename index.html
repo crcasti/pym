@@ -814,8 +814,6 @@
         var i = 0;
         chatHistory.push({ role: "user", parts: [{ text: q }] });
         if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
-
-  function next() {
         
         function next() {
           var controller = new AbortController();
