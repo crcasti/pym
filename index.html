@@ -825,7 +825,7 @@
             signal: controller.signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              systemInstruction: { parts: [{ text: sys }] },
+              systemInstruction: { parts: [{ text: sys + "\nCuando te pregunten por datos de HubSpot o Drive, usa SIEMPRE la información exacta entregada en el contexto (correo, teléfono, fecha de creación, links en Markdown). Nunca digas que no tienes acceso a HubSpot ni a Google Drive si los datos vienen en el contexto. Conserva siempre los enlaces [Nombre](url)." }] },
               contents: chatHistory,
               generationConfig: {
                 maxOutputTokens: 700,
