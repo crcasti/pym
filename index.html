@@ -1898,6 +1898,73 @@ if (typeof state !== "undefined" && state.pulse && state.pulse.calendar) {
     if (briefEl) briefEl.textContent = "PYM no pudo leer mindicador.cl en este momento. Reintentando en la próxima carga.";
   }
 })();
+
+async function cargarFacturacionPYM() {
+  const WORKER_URL = "https://capturadepantalla2026-12-29alas42021pm.carlos-castillo-0aa.workers.dev";
+  const totalEl = document.getElementById("facturacion-total");
+  const chartEl = document.getElementById("facturacion-chart");
+
+  if (!totalEl || !chartEl) return;
+
+  try {
+    const res = await fetch(WORKER_URL);
+    const data = await res.json();
+
+    if (!data.ok || !Array.isArray(data.serie) || data.serie.length === 0) {
+      totalEl.textContent = "Sin datos";
+      return;
+    }
+
+    const serie = data.serie;
+    const sumaTotal = serie.reduce((acc, p) => acc + (p.total || 0), 0);
+    totalEl.textContent = new Intl.NumberFormat("es-CL", {
+      style: "currency",
+      currency: "CLP",
+      maximumFractionDigits: 0,
+    }).format(sumaTotal);
+
+    const W = 400, H = 110, padX = 12, padY = 16;
+    const maxVal = Math.max(...serie.map(p => p.total), 1);
+    const stepX = serie.length > 1 ? (W - padX * 2) / (serie.length - 1) : 0;
+
+    const coords = serie.map((p, i) => {
+      const x = padX + i * stepX;
+      const y = H - padY - ((p.total / maxVal) * (H - padY * 2));
+      return { x, y, mes: p.mes, total: p.total };
+    });
+
+    const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x},${c.y}`).join(" ");
+    const areaPath = `${linePath} L${coords[coords.length - 1].x},${H - padY} L${coords[0].x},${H - padY} Z`;
+
+    const dots = coords.map(c => {
+      const label = new Intl.NumberFormat("es-CL", {
+        style: "currency", currency: "CLP", maximumFractionDigits: 0
+      }).format(c.total);
+      return `<circle cx="${c.x}" cy="${c.y}" r="3" fill="#00ff88">
+                <title>${c.mes}: ${label}</title>
+              </circle>`;
+    }).join("");
+
+    chartEl.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;overflow:visible;">
+        <defs>
+          <linearGradient id="pymGreenGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00ff88" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#00ff88" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaPath}" fill="url(#pymGreenGrad)" />
+        <path d="${linePath}" fill="none" stroke="#00ff88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        ${dots}
+      </svg>
+    `;
+  } catch (err) {
+    totalEl.textContent = "Error";
+    console.error("Error cargando facturación PYM:", err);
+  }
+}
+
+cargarFacturacionPYM();
     
   </script>
 </body>
