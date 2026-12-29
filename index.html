@@ -1414,8 +1414,11 @@ if (typeof state !== "undefined" && state.pulse && state.pulse.calendar) {
       return;
     }
     sel.innerHTML = `<option value="">— Elige una playlist —</option>` +
-      data.items.map(p => `<option value="${p.uri}">${p.name} (${p.tracks.total})</option>`).join("");
-  }
+      data.items
+      .filter(p => p && p.uri && p.name)
+      .map(p => `<option value="${p.uri}">${p.name}${p.tracks && typeof p.tracks.total === "number" ? ` (${p.tracks.total})` : ""}</option>`)
+      .join("");
+      }
 
   async function playPlaylist(uri) {
     if (!uri || !spDeviceId) return;
